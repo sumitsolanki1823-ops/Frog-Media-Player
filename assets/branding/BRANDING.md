@@ -4,9 +4,14 @@
 
 | Asset | Purpose | Location |
 |---|---|---|
-| Primary Vector Logo | About dialog, splash screen, README, installer | `frog-player-logo.svg` |
-| Desktop App Icon | Windows `.ico` generation (16..256px), taskbar, Start menu | `Engraved Frog App Icon.png` |
-| Concept Emblem | Marketing banners, store listing hero art | `ai.storyteller.craft-anything.png` |
+| Desktop App Icon | App icon, README identity, and Windows icon source | `FrogPlayerIcon.png`; `FrogPlayerIcon.ico` |
+| Alternate App Icon Source | Existing frog artwork | `Engraved Frog App Icon.png` |
+| README Banner | Project presentation artwork | `../../docs/assets/banner.png` |
+
+The README banner reuses the existing Frog Player icon and includes an abstract
+audio visualizer illustration. It is promotional artwork, not a screenshot of
+the application. There is currently no standalone vector logo or committed
+application screenshot gallery.
 
 ## Color Palette
 
