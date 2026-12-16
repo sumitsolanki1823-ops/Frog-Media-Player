@@ -1,0 +1,17 @@
+{
+  "tokens": {
+    "durations": {
+      "micro": "120ms",
+      "standard": "220ms",
+      "overlayFade": "280ms",
+      "drawerSlide": "320ms"
+    },
+    "easings": {
+      "fluentDecelerate": [0.0, 0.0, 0.0, 1.0],
+      "fluentAccelerate": [0.7, 0.0, 1.0, 1.0],
+      "fluentStandard": [0.8, 0.0, 0.2, 1.0],
+      "frogHopSpring": { "stiffness": 380, "damping": 26, "mass": 1.0 }
+    },
+    "frameBudgetMs": 8.33
+  }
+}

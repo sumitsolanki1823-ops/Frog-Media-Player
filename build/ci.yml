@@ -1,0 +1,32 @@
+name: FrogPlayer CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        working-directory: FrogPlayer
+        run: dotnet restore FrogPlayer.sln
+
+      - name: Build solution
+        working-directory: FrogPlayer
+        run: dotnet build FrogPlayer.sln --no-restore -c Release
+
+      - name: Run all test suites
+        working-directory: FrogPlayer
+        run: dotnet test FrogPlayer.sln --no-build -c Release --verbosity normal

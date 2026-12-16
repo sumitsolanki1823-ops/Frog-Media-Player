@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>FrogPlayer.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\assets\branding\FrogPlayerIcon.ico</ApplicationIcon>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="..\..\assets\branding\FrogPlayerIcon.ico" Link="Assets\FrogPlayerIcon.ico" />
+    <Resource Include="..\..\assets\branding\FrogPlayerIcon.png" Link="Assets\FrogPlayerIcon.png" />
+    <Content Include="..\..\tools\yt-dlp.exe" Condition="Exists('..\..\tools\yt-dlp.exe')">
+      <Link>tools\yt-dlp.exe</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FrogPlayer.Core\FrogPlayer.Core.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Domain\FrogPlayer.Domain.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Infrastructure\FrogPlayer.Infrastructure.csproj" />
+    <ProjectReference Include="..\FrogPlayer.MediaEngine\FrogPlayer.MediaEngine.csproj" />
+    <ProjectReference Include="..\FrogPlayer.AudioEngine\FrogPlayer.AudioEngine.csproj" />
+    <ProjectReference Include="..\FrogPlayer.VideoEngine\FrogPlayer.VideoEngine.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Subtitles\FrogPlayer.Subtitles.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Streaming\FrogPlayer.Streaming.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Library\FrogPlayer.Library.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Playlists\FrogPlayer.Playlists.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Metadata\FrogPlayer.Metadata.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Conversion\FrogPlayer.Conversion.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Settings\FrogPlayer.Settings.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Input\FrogPlayer.Input.csproj" />
+    <ProjectReference Include="..\FrogPlayer.UI\FrogPlayer.UI.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="LibVLCSharp.WPF" />
+    <PackageReference Include="VideoLAN.LibVLC.Windows" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+</Project>

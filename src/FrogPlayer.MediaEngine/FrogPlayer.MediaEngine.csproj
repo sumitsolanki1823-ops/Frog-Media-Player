@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>FrogPlayer.MediaEngine</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="LibVLCSharp" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FrogPlayer.Core\FrogPlayer.Core.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Domain\FrogPlayer.Domain.csproj" />
+    <ProjectReference Include="..\FrogPlayer.AudioEngine\FrogPlayer.AudioEngine.csproj" />
+    <ProjectReference Include="..\FrogPlayer.VideoEngine\FrogPlayer.VideoEngine.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Subtitles\FrogPlayer.Subtitles.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Playlists\FrogPlayer.Playlists.csproj" />
+  </ItemGroup>
+</Project>

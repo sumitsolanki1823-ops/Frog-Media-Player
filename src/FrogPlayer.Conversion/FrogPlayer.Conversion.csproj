@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>FrogPlayer.Conversion</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FrogPlayer.Core\FrogPlayer.Core.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Domain\FrogPlayer.Domain.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Infrastructure\FrogPlayer.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

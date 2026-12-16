@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>FrogPlayer.UIAutomationTests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\FrogPlayer.App\FrogPlayer.App.csproj" />
+    <ProjectReference Include="..\..\src\FrogPlayer.UI\FrogPlayer.UI.csproj" />
+    <ProjectReference Include="..\..\src\FrogPlayer.Core\FrogPlayer.Core.csproj" />
+    <ProjectReference Include="..\..\src\FrogPlayer.Domain\FrogPlayer.Domain.csproj" />
+    <ProjectReference Include="..\..\src\FrogPlayer.MediaEngine\FrogPlayer.MediaEngine.csproj" />
+  </ItemGroup>
+</Project>

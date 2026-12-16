@@ -1,0 +1,36 @@
+{
+  "mcpServers": {
+    "filesystem-frogplayer": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "."
+      ],
+      "env": {}
+    },
+    "sqlite-media-library": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-server-sqlite",
+        "--db-path",
+        "./data/frogplayer-library.db"
+      ],
+      "env": {}
+    },
+    "microsoft-learn-docs": {
+      "url": "https://learn.microsoft.com/api/mcp"
+    },
+    "github": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-github"
+      ],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_PERSONAL_ACCESS_TOKEN}"
+      }
+    }
+  }
+}

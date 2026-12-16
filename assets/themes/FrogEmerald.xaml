@@ -1,0 +1,20 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Color x:Key="FrogAccentColor">#22C55E</Color>
+  <Color x:Key="FrogAccentHoverColor">#4ADE80</Color>
+  <Color x:Key="FrogAccentPressedColor">#15803D</Color>
+  <Color x:Key="SurfaceBaseColor">#06120E</Color>
+  <Color x:Key="SurfaceElevatedColor">#0B1F18</Color>
+  <Color x:Key="SurfaceCardColor">#123026</Color>
+  <Color x:Key="TextPrimaryColor">#ECFDF5</Color>
+  <Color x:Key="TextSecondaryColor">#86EFAC</Color>
+
+  <SolidColorBrush x:Key="FrogAccentBrush" Color="{StaticResource FrogAccentColor}" />
+  <SolidColorBrush x:Key="FrogAccentHoverBrush" Color="{StaticResource FrogAccentHoverColor}" />
+  <SolidColorBrush x:Key="FrogAccentPressedBrush" Color="{StaticResource FrogAccentPressedColor}" />
+  <SolidColorBrush x:Key="SurfaceBaseBrush" Color="{StaticResource SurfaceBaseColor}" />
+  <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="{StaticResource SurfaceElevatedColor}" />
+  <SolidColorBrush x:Key="SurfaceCardBrush" Color="{StaticResource SurfaceCardColor}" />
+  <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
+  <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
+</ResourceDictionary>

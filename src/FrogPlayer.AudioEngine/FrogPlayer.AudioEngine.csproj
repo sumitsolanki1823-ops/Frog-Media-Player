@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>FrogPlayer.AudioEngine</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FrogPlayer.Core\FrogPlayer.Core.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Domain\FrogPlayer.Domain.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>FrogPlayer.UI</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FrogPlayer.Core\FrogPlayer.Core.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Domain\FrogPlayer.Domain.csproj" />
+    <ProjectReference Include="..\FrogPlayer.MediaEngine\FrogPlayer.MediaEngine.csproj" />
+    <ProjectReference Include="..\FrogPlayer.AudioEngine\FrogPlayer.AudioEngine.csproj" />
+    <ProjectReference Include="..\FrogPlayer.VideoEngine\FrogPlayer.VideoEngine.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Subtitles\FrogPlayer.Subtitles.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Playlists\FrogPlayer.Playlists.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Settings\FrogPlayer.Settings.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Library\FrogPlayer.Library.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Metadata\FrogPlayer.Metadata.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Conversion\FrogPlayer.Conversion.csproj" />
+    <ProjectReference Include="..\FrogPlayer.Streaming\FrogPlayer.Streaming.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+</Project>

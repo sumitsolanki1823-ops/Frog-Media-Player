@@ -1,0 +1,18 @@
+{
+  "appId": "FrogPlayerStudio.FrogPlayer",
+  "displayName": "Frog Player",
+  "publisher": "CN=FrogPlayer Studio",
+  "minimumWindowsBuild": "10.0.19041.0",
+  "preferredWindowsBuild": "10.0.22621.0",
+  "architectures": ["win-x64", "win-arm64"],
+  "packagingModels": ["MSIX", "WiX-MSI", "Velopack"],
+  "fileAssociations": [
+    ".mp4", ".mkv", ".webm", ".avi", ".mov",
+    ".mp3", ".flac", ".wav", ".aac", ".ogg", ".opus",
+    ".m3u", ".m3u8", ".pls", ".srt", ".vtt", ".ass"
+  ],
+  "bundledNotices": [
+    "docs/THIRD-PARTY-LICENSES.md",
+    "docs/COMPATIBILITY.md"
+  ]
+}

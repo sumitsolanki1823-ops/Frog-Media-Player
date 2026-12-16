@@ -1,0 +1,21 @@
+{
+  "name": "frog-player-icons",
+  "version": "1.0.0",
+  "grid": "24x24",
+  "strokeWidth": 1.75,
+  "primaryFontFallback": "Segoe Fluent Icons",
+  "icons": [
+    { "id": "play", "glyph": "\uE768", "file": "play.svg" },
+    { "id": "pause", "glyph": "\uE769", "file": "pause.svg" },
+    { "id": "stop", "glyph": "\uE71A", "file": "stop.svg" },
+    { "id": "previous", "glyph": "\uE892", "file": "previous.svg" },
+    { "id": "next", "glyph": "\uE893", "file": "next.svg" },
+    { "id": "volume-high", "glyph": "\uE767", "file": "volume.svg" },
+    { "id": "volume-mute", "glyph": "\uE74F", "file": "mute.svg" },
+    { "id": "subtitles", "glyph": "\uED1E", "file": "subtitles.svg" },
+    { "id": "equalizer", "glyph": "\uE9E9", "file": "equalizer.svg" },
+    { "id": "fullscreen", "glyph": "\uE740", "file": "fullscreen.svg" },
+    { "id": "pip", "glyph": "\uEE49", "file": "pip.svg" },
+    { "id": "cast", "glyph": "\uEC15", "file": "cast.svg" }
+  ]
+}

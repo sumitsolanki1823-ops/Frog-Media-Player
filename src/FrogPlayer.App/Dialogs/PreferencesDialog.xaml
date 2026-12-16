@@ -1,0 +1,109 @@
+<Window x:Class="FrogPlayer.App.Dialogs.PreferencesDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Preferences"
+        Icon="pack://application:,,,/FrogPlayer.App;component/Assets/FrogPlayerIcon.ico"
+        Width="620"
+        Height="610"
+        MinWidth="500"
+        MinHeight="460"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource SurfaceBaseBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}">
+  <Grid Margin="14" TextElement.Foreground="{DynamicResource TextPrimaryBrush}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <TabControl Grid.Row="0">
+      <!-- General Settings -->
+      <TabItem Header="General Settings">
+        <ScrollViewer Margin="12" VerticalScrollBarVisibility="Auto">
+          <StackPanel>
+            <TextBlock Text="Appearance &amp; Startup Behavior" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+            <TextBlock Text="Color Theme" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+            <ComboBox Width="240" HorizontalAlignment="Left" ItemsSource="{Binding Settings.AvailableThemes}" SelectedItem="{Binding Settings.SelectedTheme, Mode=TwoWay}" Margin="0,0,0,14" />
+
+            <CheckBox Content="Resume Playback Position on Reopen" IsChecked="{Binding Settings.ResumePlayback, Mode=TwoWay}" Margin="0,0,0,10" />
+            <CheckBox Content="Quit at the End of Playlist" IsChecked="{Binding Settings.QuitAtEndOfPlaylist, Mode=TwoWay}" Margin="0,0,0,10" />
+            <CheckBox Content="Pause Playback When Window Minimized" IsChecked="{Binding Settings.PauseOnMinimize, Mode=TwoWay}" Margin="0,0,0,10" />
+            <CheckBox Content="Show Floating Controller in Fullscreen" IsChecked="{Binding Settings.ShowFullscreenController, Mode=TwoWay}" Margin="0,0,0,10" />
+            <CheckBox Content="Show Seekbar Hover Frame Thumbnail Previews (FFmpeg)" IsChecked="{Binding Settings.ShowSeekbarThumbnails, Mode=TwoWay}" Margin="0,0,0,14" />
+
+            <TextBlock Text="{Binding Settings.MouseHideTimeoutMs, StringFormat='Fullscreen Controls Auto-Hide Delay: {0} ms'}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+            <Slider Width="280" HorizontalAlignment="Left" Minimum="800" Maximum="6000" SmallChange="200" Value="{Binding Settings.MouseHideTimeoutMs, Mode=TwoWay}" Margin="0,0,0,10" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- Playback Settings -->
+      <TabItem Header="Playback Settings">
+        <ScrollViewer Margin="12" VerticalScrollBarVisibility="Auto">
+          <StackPanel>
+            <TextBlock Text="Decoding, Caching, Audio &amp; Subtitles" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+            <CheckBox Content="Enable GPU Hardware Decoding (D3D11VA)" IsChecked="{Binding Settings.EnableHardwareDecoding, Mode=TwoWay}" Margin="0,0,0,10" />
+            <CheckBox Content="Use RTSP over TCP (Firewall / NAT Cameras)" IsChecked="{Binding Settings.UseRtspOverTcp, Mode=TwoWay}" Margin="0,0,0,14" />
+
+            <TextBlock Text="{Binding Settings.FileCachingMs, StringFormat='Local File Caching Buffer: {0} ms'}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+            <Slider Width="280" HorizontalAlignment="Left" Minimum="100" Maximum="5000" SmallChange="100" Value="{Binding Settings.FileCachingMs, Mode=TwoWay}" Margin="0,0,0,14" />
+
+            <TextBlock Text="{Binding Settings.NetworkCachingMs, StringFormat='Network Stream Caching Buffer: {0} ms'}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+            <Slider Width="280" HorizontalAlignment="Left" Minimum="100" Maximum="5000" SmallChange="100" Value="{Binding Settings.NetworkCachingMs, Mode=TwoWay}" Margin="0,0,0,14" />
+
+            <TextBlock Text="{Binding Settings.LoudnessTargetLufs, StringFormat='Target Loudness (ReplayGain / Normalization): {0:0.0} LUFS'}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+            <Slider Width="280" HorizontalAlignment="Left" Minimum="-36" Maximum="-5" Value="{Binding Settings.LoudnessTargetLufs, Mode=TwoWay}" Margin="0,0,0,14" />
+
+            <TextBlock Text="{Binding Subtitles.SubtitleFontSize, StringFormat='Overlay Subtitle Font Size: {0:0} pt'}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+            <Slider Width="280" HorizontalAlignment="Left" Minimum="14" Maximum="44" Value="{Binding Subtitles.SubtitleFontSize, Mode=TwoWay}" Margin="0,0,0,10" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- Shortcuts & Tools -->
+      <TabItem Header="Tools &amp; Shortcuts">
+        <StackPanel Margin="12">
+          <TextBlock Text="Keyboard Shortcuts &amp; External Media Tools" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12" />
+          <WrapPanel Margin="0,0,0,10">
+            <Button Content="Edit keybindings.json..." Style="{DynamicResource FluentPillButton}" Margin="0,0,8,6" Click="EditKeybindingsButton_Click" />
+            <Button Content="Reload Shortcuts" Style="{DynamicResource FluentPillButton}" Margin="0,0,8,6" Click="ReloadKeybindingsButton_Click" />
+            <Button Content="Check FFmpeg, FFprobe &amp; yt-dlp" Style="{DynamicResource FluentPillButton}" Margin="0,0,0,6" Click="CheckToolsButton_Click" />
+          </WrapPanel>
+          <Border Background="{DynamicResource SurfaceCardBrush}"
+                  BorderBrush="{DynamicResource BorderSubtleBrush}"
+                  BorderThickness="1"
+                  CornerRadius="6"
+                  Padding="10">
+            <TextBlock x:Name="ToolsDiagText"
+                       Text="Click 'Check FFmpeg, FFprobe &amp; yt-dlp' to inspect external tool availability."
+                       Foreground="{DynamicResource TextPrimaryBrush}"
+                       FontFamily="Consolas"
+                       FontSize="11.5"
+                       TextWrapping="Wrap" />
+          </Border>
+        </StackPanel>
+      </TabItem>
+    </TabControl>
+
+    <DockPanel Grid.Row="1" Margin="0,12,0,0" LastChildFill="False">
+      <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+        <Button Content="Save Preferences"
+                Style="{DynamicResource AccentPlayButton}"
+                MinWidth="120"
+                Command="{Binding Settings.SaveCommand}" />
+        <TextBlock Text="{Binding Settings.SaveStatus}"
+                   Foreground="{DynamicResource FrogAccentBrush}"
+                   VerticalAlignment="Center"
+                   Margin="12,0,0,0" />
+      </StackPanel>
+      <Button Content="Close"
+              DockPanel.Dock="Right"
+              IsCancel="True"
+              Style="{DynamicResource FluentPillButton}"
+              Width="90"
+              Click="CloseButton_Click" />
+    </DockPanel>
+  </Grid>
+</Window>

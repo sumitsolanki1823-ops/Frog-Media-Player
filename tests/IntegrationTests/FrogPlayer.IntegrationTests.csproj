@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>FrogPlayer.IntegrationTests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\FrogPlayer.Core\FrogPlayer.Core.csproj" />
+    <ProjectReference Include="..\..\src\FrogPlayer.Domain\FrogPlayer.Domain.csproj" />
+    <ProjectReference Include="..\..\src\FrogPlayer.Infrastructure\FrogPlayer.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\FrogPlayer.Settings\FrogPlayer.Settings.csproj" />
+    <ProjectReference Include="..\..\src\FrogPlayer.Library\FrogPlayer.Library.csproj" />
+    <ProjectReference Include="..\..\src\FrogPlayer.Playlists\FrogPlayer.Playlists.csproj" />
+  </ItemGroup>
+</Project>

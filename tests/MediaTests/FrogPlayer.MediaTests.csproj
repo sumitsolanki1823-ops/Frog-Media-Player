@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>FrogPlayer.MediaTests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\FrogPlayer.Core\FrogPlayer.Core.csproj" />
+    <ProjectReference Include="..\..\src\FrogPlayer.Domain\FrogPlayer.Domain.csproj" />
+    <ProjectReference Include="..\..\src\FrogPlayer.Subtitles\FrogPlayer.Subtitles.csproj" />
+    <ProjectReference Include="..\..\src\FrogPlayer.Conversion\FrogPlayer.Conversion.csproj" />
+    <ProjectReference Include="..\..\src\FrogPlayer.Metadata\FrogPlayer.Metadata.csproj" />
+  </ItemGroup>
+</Project>

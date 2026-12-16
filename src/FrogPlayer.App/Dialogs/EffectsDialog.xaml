@@ -1,0 +1,327 @@
+<Window x:Class="FrogPlayer.App.Dialogs.EffectsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+        Title="Adjustments and Effects"
+        Icon="pack://application:,,,/FrogPlayer.App;component/Assets/FrogPlayerIcon.ico"
+        Width="690"
+        Height="610"
+        MinWidth="540"
+        MinHeight="460"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource SurfaceBaseBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}">
+  <Grid Margin="14" TextElement.Foreground="{DynamicResource TextPrimaryBrush}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <TabControl Grid.Row="0" SelectedIndex="{Binding EffectsTabIndex, Mode=TwoWay}">
+      <!-- Tab 0: Audio Effects -->
+      <TabItem Header="Audio Effects">
+        <ScrollViewer Margin="12" VerticalScrollBarVisibility="Auto">
+          <StackPanel>
+            <WrapPanel Margin="0,0,0,12">
+              <CheckBox Content="Enable EQ" IsChecked="{Binding Equalizer.IsEnabled, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,6" />
+              <ComboBox Width="165"
+                        ItemsSource="{Binding Equalizer.PresetNames}"
+                        SelectedItem="{Binding Equalizer.SelectedPresetName, Mode=OneWay}"
+                        SelectionChanged="EqPresetCombo_SelectionChanged"
+                        Margin="0,0,12,6" />
+              <TextBlock Text="{Binding Equalizer.PreAmpDb, StringFormat='Preamp: {0:+0.0;-0.0;0.0} dB'}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,6" />
+              <Slider Width="120" Minimum="-12" Maximum="12" Value="{Binding Equalizer.PreAmpDb, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,10,6" />
+              <Button Content="Reset Flat" Style="{DynamicResource FluentPillButton}" Margin="0,0,0,6" Command="{Binding Equalizer.ResetFlatCommand}" />
+            </WrapPanel>
+
+            <ItemsControl ItemsSource="{Binding Equalizer.Bands}" Margin="0,0,0,14">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Columns="10" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel HorizontalAlignment="Center" Margin="3">
+                    <TextBlock Text="{Binding GainDb, StringFormat='{}{0:+0.0;-0.0;0.0}'}" FontSize="11" HorizontalAlignment="Center" Foreground="{DynamicResource FrogAccentBrush}" />
+                    <Slider Orientation="Vertical" Height="130" Minimum="-12" Maximum="12" Value="{Binding GainDb, Mode=TwoWay}" Margin="0,5" HorizontalAlignment="Center" />
+                    <TextBlock Text="{Binding FrequencyLabel}" FontSize="11" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="Output Device, Stereo Mode, Filters &amp; Visualizations" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <WrapPanel Margin="0,0,0,8">
+              <StackPanel Orientation="Horizontal" Margin="0,0,14,8">
+                <TextBlock Text="Output Device:" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <ComboBox Width="230" ItemsSource="{Binding VideoControls.AudioDevices}" DisplayMemberPath="Name" SelectedItem="{Binding VideoControls.SelectedAudioDevice, Mode=TwoWay}" Margin="0,0,6,0" />
+                <Button Content="Refresh" Style="{DynamicResource FluentPillButton}" Command="{Binding VideoControls.RefreshAudioDevicesCommand}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,0,14,8">
+                <TextBlock Text="Stereo Mode:" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <ComboBox Width="140" ItemsSource="{Binding VideoControls.AudioChannelModes}" SelectedItem="{Binding VideoControls.SelectedAudioChannelMode, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,0,14,8">
+                <TextBlock Text="Visualization:" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <ComboBox Width="140" ItemsSource="{Binding VideoControls.VisualizationModes}" SelectedItem="{Binding VideoControls.SelectedVisualization, Mode=TwoWay}" />
+              </StackPanel>
+            </WrapPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+              <CheckBox Content="Volume Normalization (normvol)" IsChecked="{Binding VideoControls.IsNormalizeEnabled, Mode=TwoWay}" Margin="0,0,14,0" />
+              <CheckBox Content="Karaoke Vocal Reduction" IsChecked="{Binding VideoControls.IsKaraokeEnabled, Mode=TwoWay}" Margin="0,0,14,0" />
+              <CheckBox Content="Stereo Widener" IsChecked="{Binding VideoControls.IsStereoWidenerEnabled, Mode=TwoWay}" />
+            </StackPanel>
+
+            <TextBlock Text="Dynamic Range Compressor &amp; 3D Spatializer" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6" />
+            <WrapPanel Margin="0,0,0,6">
+              <CheckBox Content="Compressor (DRC)" IsChecked="{Binding VideoControls.IsCompressorEnabled, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,6" />
+              <TextBlock Text="{Binding VideoControls.CompressorThresholdDb, StringFormat='Thresh: {0:0} dB'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,6" />
+              <Slider Width="85" Minimum="-30" Maximum="0" Value="{Binding VideoControls.CompressorThresholdDb, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,6" />
+              <TextBlock Text="{Binding VideoControls.CompressorRatio, StringFormat='Ratio: {0:0.0}:1'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,6" />
+              <Slider Width="85" Minimum="1" Maximum="20" Value="{Binding VideoControls.CompressorRatio, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,6" />
+              <TextBlock Text="{Binding VideoControls.CompressorMakeupGainDb, StringFormat='Gain: +{0:0.0} dB'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,6" />
+              <Slider Width="75" Minimum="0" Maximum="24" Value="{Binding VideoControls.CompressorMakeupGainDb, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,0,6" />
+            </WrapPanel>
+            <WrapPanel>
+              <CheckBox Content="Spatializer (Reverb)" IsChecked="{Binding VideoControls.IsSpatializerEnabled, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,4" />
+              <TextBlock Text="{Binding VideoControls.SpatializerRoomSize, StringFormat='Room: {0:0.00}'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,4" />
+              <Slider Width="95" Minimum="0" Maximum="1.1" SmallChange="0.05" Value="{Binding VideoControls.SpatializerRoomSize, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,4" />
+              <TextBlock Text="{Binding VideoControls.SpatializerWidth, StringFormat='Width: {0:0.0}'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,4" />
+              <Slider Width="95" Minimum="0" Maximum="10" SmallChange="0.5" Value="{Binding VideoControls.SpatializerWidth, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,0,4" />
+            </WrapPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- Tab 1: Video Effects & Geometry -->
+      <TabItem Header="Video Effects">
+        <ScrollViewer Margin="12" VerticalScrollBarVisibility="Auto">
+          <StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+              <CheckBox Content="Enable Video Color Adjustments (Essential)" IsChecked="{Binding VideoControls.IsAdjustEnabled, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,14,0" />
+              <Button Content="Reset Colors" Style="{DynamicResource FluentPillButton}" Command="{Binding VideoControls.ResetAdjustmentsCommand}" />
+            </StackPanel>
+
+            <UniformGrid Columns="5" Margin="0,0,0,16">
+              <StackPanel Margin="0,0,10,0">
+                <TextBlock Text="{Binding VideoControls.Contrast, StringFormat='Contrast: {0:0.00}'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <Slider Minimum="0" Maximum="2" SmallChange="0.05" Value="{Binding VideoControls.Contrast, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel Margin="0,0,10,0">
+                <TextBlock Text="{Binding VideoControls.Brightness, StringFormat='Brightness: {0:0.00}'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <Slider Minimum="0" Maximum="2" SmallChange="0.05" Value="{Binding VideoControls.Brightness, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel Margin="0,0,10,0">
+                <TextBlock Text="{Binding VideoControls.Saturation, StringFormat='Saturation: {0:0.00}'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <Slider Minimum="0" Maximum="3" SmallChange="0.05" Value="{Binding VideoControls.Saturation, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel Margin="0,0,10,0">
+                <TextBlock Text="{Binding VideoControls.Gamma, StringFormat='Gamma: {0:0.00}'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <Slider Minimum="0.1" Maximum="5" SmallChange="0.1" Value="{Binding VideoControls.Gamma, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Text="{Binding VideoControls.Hue, StringFormat='Hue: {0:0}°'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <Slider Minimum="-180" Maximum="180" SmallChange="5" Value="{Binding VideoControls.Hue, Mode=TwoWay}" />
+              </StackPanel>
+            </UniformGrid>
+
+            <TextBlock Text="Geometry, Transform &amp; Color Filters" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <WrapPanel Margin="0,0,0,8">
+              <StackPanel Orientation="Horizontal" Margin="0,0,12,8">
+                <TextBlock Text="Aspect:" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <ComboBox Width="110" ItemsSource="{Binding VideoControls.AspectRatios}" SelectedItem="{Binding VideoControls.SelectedAspectRatio, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,0,12,8">
+                <TextBlock Text="Crop:" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <ComboBox Width="110" ItemsSource="{Binding VideoControls.CropModes}" SelectedItem="{Binding VideoControls.SelectedCropMode, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,0,12,8">
+                <TextBlock Text="Zoom:" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <ComboBox Width="110" ItemsSource="{Binding VideoControls.ScaleModes}" SelectedItem="{Binding VideoControls.SelectedScaleMode, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,0,12,8">
+                <TextBlock Text="Deinterlace:" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <ComboBox Width="110" ItemsSource="{Binding VideoControls.DeinterlaceModes}" SelectedItem="{Binding VideoControls.SelectedDeinterlaceMode, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,0,12,8">
+                <TextBlock Text="Transform:" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <ComboBox Width="130" ItemsSource="{Binding VideoControls.VideoTransforms}" SelectedItem="{Binding VideoControls.SelectedVideoTransform, Mode=TwoWay}" />
+              </StackPanel>
+            </WrapPanel>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+              <CheckBox Content="Invert Colors" IsChecked="{Binding VideoControls.IsInvertEnabled, Mode=TwoWay}" Margin="0,0,14,0" />
+              <CheckBox Content="Sepia" IsChecked="{Binding VideoControls.IsSepiaEnabled, Mode=TwoWay}" Margin="0,0,14,0" />
+              <CheckBox Content="Mirror" IsChecked="{Binding VideoControls.IsMirrorEnabled, Mode=TwoWay}" Margin="0,0,14,0" />
+              <TextBlock Text="Stylize / Denoise:" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="6,0,6,0" />
+              <ComboBox Width="135" ItemsSource="{Binding VideoControls.StylizeEffects}" SelectedItem="{Binding VideoControls.SelectedStylizeEffect, Mode=TwoWay}" />
+            </StackPanel>
+
+            <WrapPanel Margin="0,0,0,12">
+              <StackPanel Orientation="Horizontal" Margin="0,0,14,6">
+                <TextBlock Text="{Binding VideoControls.SharpenSigma, StringFormat='Sharpen: {0:0.00}'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <Slider Width="110" Minimum="0" Maximum="2" SmallChange="0.05" Value="{Binding VideoControls.SharpenSigma, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,0,14,6">
+                <TextBlock Text="{Binding VideoControls.BlurSigma, StringFormat='Gaussian Blur: {0:0.0}'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <Slider Width="110" Minimum="0" Maximum="5" SmallChange="0.2" Value="{Binding VideoControls.BlurSigma, Mode=TwoWay}" />
+              </StackPanel>
+            </WrapPanel>
+
+            <TextBlock Text="360° / VR Viewpoint &amp; Overlays (Marquee / Watermark)" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6" />
+            <WrapPanel Margin="0,0,0,8">
+              <StackPanel Margin="0,0,10,6" Width="105">
+                <TextBlock Text="{Binding VideoControls.ViewpointYaw, StringFormat='Yaw: {0:0}°'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <Slider Minimum="-180" Maximum="180" Value="{Binding VideoControls.ViewpointYaw, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel Margin="0,0,10,6" Width="105">
+                <TextBlock Text="{Binding VideoControls.ViewpointPitch, StringFormat='Pitch: {0:0}°'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <Slider Minimum="-90" Maximum="90" Value="{Binding VideoControls.ViewpointPitch, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel Margin="0,0,10,6" Width="105">
+                <TextBlock Text="{Binding VideoControls.ViewpointRoll, StringFormat='Roll: {0:0}°'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <Slider Minimum="-180" Maximum="180" Value="{Binding VideoControls.ViewpointRoll, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel Margin="0,0,10,6" Width="105">
+                <TextBlock Text="{Binding VideoControls.ViewpointFov, StringFormat='FOV: {0:0}°'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <Slider Minimum="20" Maximum="150" Value="{Binding VideoControls.ViewpointFov, Mode=TwoWay}" />
+              </StackPanel>
+              <Button Content="Reset 360°" Style="{DynamicResource FluentPillButton}" VerticalAlignment="Center" Margin="0,0,0,6" Command="{Binding VideoControls.ResetViewpointCommand}" />
+            </WrapPanel>
+
+            <WrapPanel Margin="0,0,0,10">
+              <CheckBox Content="Marquee Text:" IsChecked="{Binding VideoControls.IsMarqueeEnabled, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,6,6" />
+              <TextBox Width="155" Padding="6,3" Text="{Binding VideoControls.MarqueeText, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,10,6" />
+              <CheckBox Content="Logo:" IsChecked="{Binding VideoControls.IsWatermarkEnabled, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,6,6" />
+              <TextBox Width="135" Padding="6,3" Text="{Binding VideoControls.WatermarkFilePath, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,6" />
+              <Button Content="..." Style="{DynamicResource FluentPillButton}" Padding="8,3" Margin="0,0,8,6" Click="BrowseLogoButton_Click" />
+              <Button Content="Apply" Style="{DynamicResource FluentPillButton}" Padding="10,3" Margin="0,0,0,6" Command="{Binding VideoControls.ApplyMarqueeAndWatermarkCommand}" />
+            </WrapPanel>
+
+            <WrapPanel>
+              <Button Content="Frame Step (E)" Style="{DynamicResource FluentPillButton}" Margin="0,0,6,6" Command="{Binding VideoControls.StepFrameCommand}" />
+              <Button Content="Set A" Style="{DynamicResource FluentPillButton}" Margin="0,0,6,6" Command="{Binding VideoControls.SetPointACommand}" />
+              <Button Content="Set B" Style="{DynamicResource FluentPillButton}" Margin="0,0,6,6" Command="{Binding VideoControls.SetPointBCommand}" />
+              <Button Content="Clear A-B" Style="{DynamicResource FluentPillButton}" Margin="0,0,10,6" Command="{Binding VideoControls.ClearABLoopCommand}" />
+              <Button Content="Take Snapshot PNG" Style="{DynamicResource AccentPlayButton}" Margin="0,0,0,6" Command="{Binding VideoControls.CaptureSnapshotCommand}" />
+            </WrapPanel>
+            <TextBlock Text="{Binding VideoControls.AbLoopStatus}" Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBlock Text="{Binding VideoControls.SnapshotStatus}" Foreground="{DynamicResource FrogAccentBrush}" Margin="0,3,0,0" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- Tab 2: Synchronization & Tracks -->
+      <TabItem Header="Synchronization">
+        <ScrollViewer Margin="12" VerticalScrollBarVisibility="Auto">
+          <StackPanel>
+            <TextBlock Text="Audio / Video Synchronization" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+              <TextBlock Text="Audio track sync:" Width="155" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding VideoControls.FormattedAudioDelay}" Width="75" FontFamily="Consolas" Foreground="{DynamicResource FrogAccentBrush}" VerticalAlignment="Center" />
+              <Button Content="-50 ms (J)" Style="{DynamicResource FluentPillButton}" Margin="0,0,6,0" Command="{Binding VideoControls.NudgeAudioDelayCommand}">
+                <Button.CommandParameter><sys:Double>-50</sys:Double></Button.CommandParameter>
+              </Button>
+              <Button Content="+50 ms (K)" Style="{DynamicResource FluentPillButton}" Margin="0,0,6,0" Command="{Binding VideoControls.NudgeAudioDelayCommand}">
+                <Button.CommandParameter><sys:Double>50</sys:Double></Button.CommandParameter>
+              </Button>
+              <Button Content="Reset" Style="{DynamicResource FluentPillButton}" Command="{Binding VideoControls.ResetAudioDelayCommand}" />
+            </StackPanel>
+
+            <TextBlock Text="Subtitles / Video Synchronization" FontSize="13" FontWeight="SemiBold" Margin="0,6,0,8" />
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+              <TextBlock Text="Subtitle track sync:" Width="155" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Subtitles.FormattedDelay}" Width="75" FontFamily="Consolas" Foreground="{DynamicResource FrogAccentBrush}" VerticalAlignment="Center" />
+              <Button Content="-50 ms (G)" Style="{DynamicResource FluentPillButton}" Margin="0,0,6,0" Command="{Binding Subtitles.NudgeDelayCommand}">
+                <Button.CommandParameter><sys:Double>-50</sys:Double></Button.CommandParameter>
+              </Button>
+              <Button Content="+50 ms (H)" Style="{DynamicResource FluentPillButton}" Margin="0,0,6,0" Command="{Binding Subtitles.NudgeDelayCommand}">
+                <Button.CommandParameter><sys:Double>50</sys:Double></Button.CommandParameter>
+              </Button>
+              <Button Content="Reset" Style="{DynamicResource FluentPillButton}" Command="{Binding Subtitles.ResetDelayCommand}" />
+            </StackPanel>
+
+            <TextBlock Text="Active Stream Tracks" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <WrapPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,0,14,8">
+                <TextBlock Text="Audio:" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <ComboBox Width="175" ItemsSource="{Binding VideoControls.AudioTracks}" DisplayMemberPath="Label" SelectedItem="{Binding VideoControls.SelectedAudioTrack, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,0,14,8">
+                <TextBlock Text="Video:" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <ComboBox Width="175" ItemsSource="{Binding VideoControls.VideoTracks}" DisplayMemberPath="Label" SelectedItem="{Binding VideoControls.SelectedVideoTrack, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,0,14,8">
+                <TextBlock Text="Subtitle:" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <ComboBox Width="175" ItemsSource="{Binding VideoControls.SubtitleTracks}" DisplayMemberPath="Label" SelectedItem="{Binding VideoControls.SelectedSubtitleTrack, Mode=TwoWay}" />
+              </StackPanel>
+              <Button Content="Refresh" Style="{DynamicResource FluentPillButton}" Command="{Binding VideoControls.RefreshTracksCommand}" />
+            </WrapPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- Tab 3: Chapters, Bookmarks & Casting -->
+      <TabItem Header="Chapters &amp; Casting">
+        <ScrollViewer Margin="12" VerticalScrollBarVisibility="Auto">
+          <StackPanel>
+            <TextBlock Text="Titles &amp; Chapters" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <WrapPanel Margin="0,0,0,12">
+              <StackPanel Orientation="Horizontal" Margin="0,0,14,8">
+                <TextBlock Text="Title:" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <ComboBox Width="150" ItemsSource="{Binding VideoControls.Titles}" DisplayMemberPath="Name" SelectedItem="{Binding VideoControls.SelectedTitle, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,0,14,8">
+                <TextBlock Text="Chapter:" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <ComboBox Width="170" ItemsSource="{Binding VideoControls.Chapters}" DisplayMemberPath="Name" SelectedItem="{Binding VideoControls.SelectedChapter, Mode=TwoWay}" Margin="0,0,6,0" />
+                <Button Content="Prev" Style="{DynamicResource FluentPillButton}" Margin="0,0,4,0" Command="{Binding VideoControls.PreviousChapterCommand}" />
+                <Button Content="Next" Style="{DynamicResource FluentPillButton}" Command="{Binding VideoControls.NextChapterCommand}" />
+              </StackPanel>
+            </WrapPanel>
+
+            <TextBlock Text="Custom Bookmarks" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+              <Button Content="Create Bookmark (Ctrl+B)" Style="{DynamicResource FluentPillButton}" Margin="0,0,8,0" Command="{Binding VideoControls.AddBookmarkCommand}" />
+              <Button Content="Clear" Style="{DynamicResource FluentPillButton}" Margin="0,0,10,0" Command="{Binding VideoControls.ClearBookmarksCommand}" />
+              <TextBlock Text="{Binding VideoControls.BookmarkStatus}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+            </StackPanel>
+            <ListBox x:Name="BookmarksListBox"
+                     Height="80"
+                     ItemsSource="{Binding VideoControls.Bookmarks}"
+                     DisplayMemberPath="Label"
+                     MouseDoubleClick="BookmarksListBox_MouseDoubleClick"
+                     Margin="0,0,0,12" />
+
+            <TextBlock Text="Disc / DVD Menu Navigation" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <WrapPanel Margin="0,0,0,12">
+              <Button Content="◀ Left" Style="{DynamicResource FluentPillButton}" Margin="0,0,6,0" Command="{Binding VideoControls.NavigateDiscMenuCommand}" CommandParameter="3" />
+              <Button Content="▲ Up" Style="{DynamicResource FluentPillButton}" Margin="0,0,6,0" Command="{Binding VideoControls.NavigateDiscMenuCommand}" CommandParameter="1" />
+              <Button Content="● Select" Style="{DynamicResource FluentPillButton}" Margin="0,0,6,0" Command="{Binding VideoControls.NavigateDiscMenuCommand}" CommandParameter="0" />
+              <Button Content="▼ Down" Style="{DynamicResource FluentPillButton}" Margin="0,0,6,0" Command="{Binding VideoControls.NavigateDiscMenuCommand}" CommandParameter="2" />
+              <Button Content="Right ▶" Style="{DynamicResource FluentPillButton}" Margin="0,0,6,0" Command="{Binding VideoControls.NavigateDiscMenuCommand}" CommandParameter="4" />
+              <Button Content="Disc Menu" Style="{DynamicResource FluentPillButton}" Command="{Binding VideoControls.NavigateDiscMenuCommand}" CommandParameter="5" />
+            </WrapPanel>
+
+            <TextBlock Text="Cast / Network Renderer (Chromecast &amp; mDNS)" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+              <Button Content="Scan LAN Renderers" Style="{DynamicResource FluentPillButton}" Margin="0,0,8,0" Command="{Binding VideoControls.DiscoverRenderersCommand}" />
+              <ComboBox Width="220" ItemsSource="{Binding VideoControls.Renderers}" DisplayMemberPath="Name" SelectedItem="{Binding VideoControls.SelectedRenderer, Mode=TwoWay}" Margin="0,0,8,0" />
+              <Button Content="Use Local PC" Style="{DynamicResource FluentPillButton}" Command="{Binding VideoControls.ClearRendererCommand}" />
+            </StackPanel>
+            <TextBlock Text="{Binding VideoControls.RendererStatus}" Foreground="{DynamicResource TextSecondaryBrush}" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+
+    <DockPanel Grid.Row="1" Margin="0,10,0,0" LastChildFill="False">
+      <Button Content="Close"
+              DockPanel.Dock="Right"
+              IsCancel="True"
+              Style="{DynamicResource FluentPillButton}"
+              Width="90"
+              Click="CloseButton_Click" />
+    </DockPanel>
+  </Grid>
+</Window>

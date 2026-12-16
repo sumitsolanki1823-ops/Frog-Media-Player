@@ -1,0 +1,53 @@
+name: Windows Release Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Install NSIS
+        run: choco install nsis -y --no-progress
+
+      - name: Restore dependencies
+        run: dotnet restore FrogPlayer.sln
+
+      - name: Build solution
+        run: dotnet build FrogPlayer.sln -c Release --no-restore
+
+      - name: Run tests
+        run: dotnet test FrogPlayer.sln -c Release --no-build --disable-build-servers -m:1
+
+      - name: Build Release Installer (PowerShell)
+        shell: pwsh
+        run: ./build/build-release.ps1 -Configuration Release -Runtime win-x64
+
+      - name: Upload Portable ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frogplayer-portable-win64
+          path: artifacts/portable/FrogPlayer-0.1.0-win64-portable.zip
+          retention-days: 30
+
+      - name: Upload NSIS Installer EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frogplayer-installer-win64
+          path: artifacts/installer/setup-frogplayer-win64.exe
+          retention-days: 30
