@@ -116,6 +116,14 @@ Check the release notes and verify the file's publisher/signature before
 running it. A valid signature does not guarantee immediate Microsoft
 SmartScreen reputation.
 
+### Download from Uptodown
+
+<p align="center">
+  <a href='https://frog-media-player.en.uptodown.com/windows' title='Download Frog Media Player'>
+    <img src='https://stc.utdstc.com/img/mediakit/download-gio-big-b.png' alt='Download Frog Media Player'>
+  </a>
+</p>
+
 ### Build from source
 
 Requirements: Windows 10/11 x64 and the .NET 8 SDK. To build and run the
