@@ -13,6 +13,13 @@
 2. Run `setup-frogplayer-win64.exe` and complete the setup wizard (`InstallDir` defaults to `C:\Program Files\FrogPlayer`).
 3. Keep **"Launch Frog Player"** checked on Finish to start Frog Player cleanly under standard user privileges (preserving drag-and-drop support).
 
+### Upgrading an existing installation
+1. Close Frog Player before starting setup.
+2. Run the new `setup-frogplayer-win64.exe` as an administrator.
+3. Setup selects the registered install folder and replaces the application files in place. Do not select a different folder unless you want a separate installation.
+
+The upgrade does not run the old uninstaller, so it does not remove files outside the selected install folder.
+
 ### Portable Bundle
 1. Extract `FrogPlayer\artifacts\portable\FrogPlayer-0.1.0-win64-portable.zip` to any writable folder.
 2. Run `FrogPlayer.App.exe` directly (no installation required).
@@ -33,13 +40,16 @@ dotnet test FrogPlayer\FrogPlayer.sln -c Release
 # Publish self-contained win-x64 portable package
 dotnet publish FrogPlayer\src\FrogPlayer.App\FrogPlayer.App.csproj -c Release -r win-x64 --self-contained true -p:PublishReadyToRun=true -o FrogPlayer\artifacts\portable\FrogPlayer-win-x64
 
-# Compile Windows Installer (requires NSIS makensis.exe)
-& "C:\Program Files (x86)\NSIS\makensis.exe" /V3 "/DPUBLISH_DIR=c:\Users\solan\OneDrive\Desktop\clone\FrogPlayer\artifacts\portable\FrogPlayer-win-x64" "/DOUT_FILE=c:\Users\solan\OneDrive\Desktop\clone\FrogPlayer\artifacts\installer\setup-frogplayer-win64.exe" "c:\Users\solan\OneDrive\Desktop\clone\FrogPlayer\build\frogplayer-installer.nsi"
+# Build and sign the release package (requires Windows SDK signing tools, NSIS,
+# a trusted code-signing certificate, and the environment variables documented
+# in docs/WINDOWS-CODE-SIGNING.md)
+.\build\build-release.ps1 -Configuration Release -Runtime win-x64
 ```
 
+See [Windows Code Signing](WINDOWS-CODE-SIGNING.md) for certificate setup,
+release signing, verification, renewal, and SmartScreen limitations.
+
 ## 4. User Guide
-- **Home Dashboard**: Paste any file path, YouTube URL, or stream link in the Quick URL box, resume recent media, or open local files/folders.
-- **Universal Video Player**: Supports local media (`.mp4`, `.mkv`, `.avi`, `.mov`, `.webm`, `.flv`, audio, `.m3u`/`.m3u8`/`.pls`/`.xspf`), network protocols (`http/https`, `rtsp`, `udp://@:1234`, `rtp`, `rtmp`, `mms`, `srt`), subtitles (`.srt`, `.vtt`, `.ass`, `.ssa`, `.sub`), A-B looping, speed control, fullscreen floating controls (`F` / `Esc`), and right-click context menus.
+- **Open Media & Network Streams**: Open local files, folders, discs, capture devices, or YouTube and online stream URLs (`http/https`, `rtsp`, `udp://@:1234`, `rtp`, `rtmp`, `mms`, `srt`) via **Media -> Open File... (`Ctrl+O`)** or **Open Network Stream... (`Ctrl+N`)**.
 - **Video Quality Selection**: For supported online videos, use the **Quality** selector on the transport bar or **Video -> Stream Quality** to switch between `Auto` (adapts to measured connection throughput) and source-available resolutions (`144p` through `2160p 4K` / `Original`) while preserving playback position.
-- **Video Downloader & Queue**: Switch to **Video Downloader** in the navigation strip, paste a URL, click **Analyze URL** to inspect available video+audio or audio-only formats and sizes, choose destination folder & parallel segments (`1–8` HTTP range connections), and monitor live MB/s speed, ETA, Pause/Resume checkpoints, Retry, Cancel, and post-download file verification.
-- **History & Preferences**: Access **History** from the navigation strip (`View -> Watch History`) and configure themes, hardware decoding, caching buffers, preferred quality, and download settings via **Tools -> Preferences (`Ctrl+P`)**.
+- **Preferences & Settings**: Configure themes, hardware decoding, caching buffers, preferred quality, and shortcuts via **Tools -> Preferences (`Ctrl+P`)**.

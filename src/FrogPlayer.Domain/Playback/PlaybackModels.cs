@@ -79,6 +79,10 @@ public sealed record AppSettings
     public bool IsMuted { get; init; }
     public double DefaultPlaybackSpeed { get; init; } = 1.0;
     public bool EnableHardwareDecoding { get; init; } = true;
+    public string HardwareDecoderProfile { get; init; } = "Auto (D3D11VA)";
+    public string AudioOutputEngine { get; init; } = "Auto";
+    public bool EnableDynamicRangeNormalizer { get; init; }
+    public string DefaultDeinterlace { get; init; } = "Off";
     public bool ResumePlayback { get; init; } = true;
     public double LoudnessTargetLufs { get; init; } = -18.0;
     public double SubtitleFontSize { get; init; } = 22.0;

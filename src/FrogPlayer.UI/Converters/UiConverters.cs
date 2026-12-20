@@ -43,6 +43,17 @@ public sealed class PlaybackStateIdleToVisibilityConverter : IValueConverter
         Binding.DoNothing;
 }
 
+public sealed class PlaybackStateActiveToVisibilityConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is PlaybackState.Opening or PlaybackState.Playing or PlaybackState.Paused or PlaybackState.Buffering
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}
+
 public sealed class IsPlayingToVisibilityConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>

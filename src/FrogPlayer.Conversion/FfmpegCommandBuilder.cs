@@ -89,7 +89,7 @@ public sealed class FfmpegProgressParser
         switch (key)
         {
             case "out_time_us":
-            case "out_time_ms" when key == "out_time_us":
+            case "out_time_ms":
                 if (long.TryParse(value, CultureInfo.InvariantCulture, out var us) && us >= 0)
                 {
                     _outTimeMicroseconds = us;

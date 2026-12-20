@@ -33,5 +33,15 @@ public partial class MediaInfoDialog : Window
 
     public void SelectTab(int tabIndex) => InfoTabs.SelectedIndex = Math.Clamp(tabIndex, 0, 2);
 
+    private void CopyReportButton_Click(object sender, RoutedEventArgs e)
+    {
+        var report = string.IsNullOrWhiteSpace(_viewModel.VideoControls.MediaInfoReport)
+            ? _viewModel.VideoControls.InfoCodecDetails
+            : $"{_viewModel.VideoControls.MediaInfoReport}\n\n{_viewModel.VideoControls.InfoCodecDetails}";
+
+        Clipboard.SetText(report);
+        _viewModel.VideoControls.MetadataSaveStatus = "Codec report copied to clipboard.";
+    }
+
     private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
 }

@@ -59,6 +59,9 @@ public sealed partial class TransportViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private string? _statusBanner;
 
+    [ObservableProperty]
+    private bool _isStatusError;
+
     public IReadOnlyList<double> AvailableSpeeds { get; } = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0];
 
     public TransportViewModel(IMediaPlaybackEngine engine, IMediaEventBus eventBus, IUiDispatcher dispatcher)
@@ -129,6 +132,13 @@ public sealed partial class TransportViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void ToggleFullscreen() => IsFullscreen = !IsFullscreen;
 
+    [RelayCommand]
+    private void DismissStatus()
+    {
+        StatusBanner = null;
+        IsStatusError = false;
+    }
+
     partial void OnVolumeChanged(double value) => _engine.SetVolume(value);
     partial void OnIsMutedChanged(bool value) => _engine.SetMuted(value);
     partial void OnPlaybackSpeedChanged(double value) => _engine.SetPlaybackSpeed(value);
@@ -139,7 +149,12 @@ public sealed partial class TransportViewModel : ObservableObject, IDisposable
         {
             PlaybackState = evt.Current;
             Title = evt.Item?.DisplayName ?? "Frog Player — Drop media or click Open";
-            if (evt.Current != PlaybackState.Error)
+            if (evt.Current is PlaybackState.Playing or PlaybackState.Stopped)
+            {
+                StatusBanner = null;
+                IsStatusError = false;
+            }
+            else if (evt.Current != PlaybackState.Error && !IsStatusError)
             {
                 StatusBanner = null;
             }
@@ -155,7 +170,11 @@ public sealed partial class TransportViewModel : ObservableObject, IDisposable
 
     private void OnPlaybackError(PlaybackErrorEvent evt)
     {
-        _dispatcher.Invoke(() => StatusBanner = evt.Message);
+        _dispatcher.Invoke(() =>
+        {
+            IsStatusError = true;
+            StatusBanner = evt.Message;
+        });
     }
 
     private void OnPlaybackBuffering(PlaybackBufferingEvent evt)
@@ -164,9 +183,10 @@ public sealed partial class TransportViewModel : ObservableObject, IDisposable
         {
             if (evt.CachePercent < 99.5f)
             {
+                IsStatusError = false;
                 StatusBanner = $"Buffering {evt.CachePercent:0}%...";
             }
-            else if (StatusBanner is not null && StatusBanner.StartsWith("Buffering ", StringComparison.Ordinal))
+            else if (!IsStatusError && StatusBanner is not null && StatusBanner.StartsWith("Buffering ", StringComparison.Ordinal))
             {
                 StatusBanner = null;
             }

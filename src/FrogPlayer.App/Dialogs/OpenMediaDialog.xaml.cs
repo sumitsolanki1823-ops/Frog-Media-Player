@@ -44,17 +44,36 @@ public partial class OpenMediaDialog : Window
         {
             Title = "Select Media Files",
             Multiselect = true,
-            Filter = "Media & Playlists|*.mp4;*.mkv;*.webm;*.avi;*.mov;*.wmv;*.flv;*.m4v;*.mp3;*.flac;*.wav;*.aac;*.ogg;*.opus;*.m3u;*.m3u8;*.pls;*.xspf|All Files|*.*",
+            Filter = "Media & Playlists|*.mp4;*.mkv;*.webm;*.avi;*.mov;*.wmv;*.flv;*.m4v;*.ts;*.m2ts;*.mts;*.mpg;*.mpeg;*.vob;*.3gp;*.ogv;*.mp3;*.flac;*.wav;*.aac;*.m4a;*.ogg;*.opus;*.wma;*.alac;*.aiff;*.m3u;*.m3u8;*.pls;*.xspf|All Files|*.*",
         };
         if (dlg.ShowDialog(this) == true)
         {
-            foreach (var f in dlg.FileNames)
+            AddSelectedPaths(dlg.FileNames);
+        }
+    }
+
+    private void AddSelectedPaths(IEnumerable<string> paths)
+    {
+        foreach (var f in paths)
+        {
+            if (!string.IsNullOrWhiteSpace(f) && !SelectedFilesList.Items.Contains(f))
             {
-                if (!SelectedFilesList.Items.Contains(f))
-                {
-                    SelectedFilesList.Items.Add(f);
-                }
+                SelectedFilesList.Items.Add(f);
             }
+        }
+    }
+
+    private void SelectedFilesList_DragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void SelectedFilesList_Drop(object sender, DragEventArgs e)
+    {
+        if (e.Data.GetData(DataFormats.FileDrop) is string[] files && files.Length > 0)
+        {
+            AddSelectedPaths(files);
         }
     }
 

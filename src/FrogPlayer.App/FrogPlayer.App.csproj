@@ -11,7 +11,7 @@
   <ItemGroup>
     <Resource Include="..\..\assets\branding\FrogPlayerIcon.ico" Link="Assets\FrogPlayerIcon.ico" />
     <Resource Include="..\..\assets\branding\FrogPlayerIcon.png" Link="Assets\FrogPlayerIcon.png" />
-    <Content Include="..\..\tools\yt-dlp.exe" Condition="Exists('..\..\tools\yt-dlp.exe')">
+    <Content Include="..\..\tools\yt-dlp.exe" Condition="'$(StoreBuild)' != 'true' And Exists('..\..\tools\yt-dlp.exe')">
       <Link>tools\yt-dlp.exe</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>

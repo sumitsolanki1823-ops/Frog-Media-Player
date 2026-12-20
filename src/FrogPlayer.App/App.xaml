@@ -29,6 +29,7 @@
       <conv:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVisibility" />
       <conv:ZeroToVisibilityConverter x:Key="ZeroToVisibility" />
       <conv:PlaybackStateIdleToVisibilityConverter x:Key="PlaybackIdleToVisibility" />
+      <conv:PlaybackStateActiveToVisibilityConverter x:Key="PlaybackActiveToVisibility" />
       <conv:IsPlayingToVisibilityConverter x:Key="IsPlayingToVisibility" />
       <conv:IsNotPlayingToVisibilityConverter x:Key="IsNotPlayingToVisibility" />
       <conv:PercentVolumeConverter x:Key="PercentVolume" />

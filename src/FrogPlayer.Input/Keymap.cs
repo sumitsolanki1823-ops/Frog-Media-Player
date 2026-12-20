@@ -162,14 +162,24 @@ public sealed class KeyGestureParser
         return true;
     }
 
-    private static string NormalizeKeyName(string keyName) => keyName.Trim() switch
+    private static string NormalizeKeyName(string keyName) => keyName.Trim().ToUpperInvariant() switch
     {
-        "Esc" => "Escape",
+        "ESC" => "Escape",
+        "ESCAPE" => "Escape",
+        "LEFT" => "Left",
+        "RIGHT" => "Right",
+        "UP" => "Up",
+        "DOWN" => "Down",
+        "SPACE" => "Space",
+        "OEMOPENBRACKETS" => "OemOpenBrackets",
+        "OEMCLOSEBRACKETS" => "OemCloseBrackets",
+        "OEMPLUS" => "OemPlus",
+        "OEMMINUS" => "OemMinus",
         "[" => "OemOpenBrackets",
         "]" => "OemCloseBrackets",
         "+" => "OemPlus",
         "=" => "OemPlus",
-        _ => keyName.Trim(),
+        _ => keyName.Trim().ToUpperInvariant(),
     };
 }
 

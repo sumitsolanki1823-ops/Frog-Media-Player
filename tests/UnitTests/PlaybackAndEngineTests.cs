@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using FrogPlayer.AudioEngine;
 using FrogPlayer.Core.Events;
 using FrogPlayer.Domain.Media;
@@ -35,6 +36,22 @@ public sealed class PlaybackAndEngineTests
         Assert.True(keymap.TryResolve("O", GestureModifiers.Control | GestureModifiers.Shift, out var command));
         Assert.Equal(CommandIds.OpenFile, command);
         Assert.Null(keymap.Resolve("O", GestureModifiers.Control));
+    }
+
+    [Fact]
+    public void Keymap_ResolvesCustomGestureRegardlessOfLetterCase()
+    {
+        var keymap = Keymap.Create(
+            new KeymapDocument
+            {
+                ExtendsDefaults = false,
+                Gestures = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase)
+                {
+                    [CommandIds.OpenFile] = ["ctrl+o"],
+                },
+            });
+
+        Assert.Equal(CommandIds.OpenFile, keymap.Resolve("O", GestureModifiers.Control));
     }
 
     [Fact]
@@ -277,6 +294,50 @@ public sealed class PlaybackAndEngineTests
         Assert.Equal("https://cdn.example.com/audio.m4a", fast.Value.AudioSlaveMrl);
         var opt1080 = fast.Value.QualityOptions!.First(q => q.Key == "1080p");
         Assert.Equal(57_000_000, opt1080.EstimatedBytes);
+    }
+
+    [Fact]
+    public void LibVlcDecoderOptionMapper_MapsHardwareAndAudioOutputProfiles()
+    {
+        Assert.Equal([":avcodec-hw=d3d11va"], LibVlcDecoderOptionMapper.BuildDecoderOptions(true, "Auto (D3D11VA)"));
+        Assert.Equal([":avcodec-hw=dxva2"], LibVlcDecoderOptionMapper.BuildDecoderOptions(true, "DXVA2 (Legacy GPU)"));
+        Assert.Equal([":avcodec-hw=d3d11va", ":avcodec-fast"], LibVlcDecoderOptionMapper.BuildDecoderOptions(true, "Direct3D11 Zero-Copy"));
+        Assert.Equal([":avcodec-hw=none"], LibVlcDecoderOptionMapper.BuildDecoderOptions(true, "Software (FFmpeg CPU)"));
+        Assert.Equal([":avcodec-hw=none"], LibVlcDecoderOptionMapper.BuildDecoderOptions(false, "Direct3D11 Zero-Copy"));
+
+        Assert.Null(LibVlcDecoderOptionMapper.ResolveAudioOutputOption("Auto"));
+        Assert.Equal(":aout=mmdevice", LibVlcDecoderOptionMapper.ResolveAudioOutputOption("MMDevice (WASAPI)"));
+        Assert.Equal(":aout=directsound", LibVlcDecoderOptionMapper.ResolveAudioOutputOption("DirectSound"));
+        Assert.Equal(":aout=waveout", LibVlcDecoderOptionMapper.ResolveAudioOutputOption("WaveOut"));
+    }
+
+    [Fact]
+    public void AppSettings_LegacyJsonPreservesLavDefaults()
+    {
+        const string legacyJson = """{ "Theme": "FrogDark", "EnableHardwareDecoding": true }""";
+        var deserialized = JsonSerializer.Deserialize<AppSettings>(legacyJson);
+
+        Assert.NotNull(deserialized);
+        Assert.Equal("FrogDark", deserialized.Theme);
+        Assert.Equal("Auto (D3D11VA)", deserialized.HardwareDecoderProfile);
+        Assert.Equal("Auto", deserialized.AudioOutputEngine);
+        Assert.False(deserialized.EnableDynamicRangeNormalizer);
+        Assert.Equal("Off", deserialized.DefaultDeinterlace);
+    }
+
+    [Fact]
+    public void LibVlcErrorFormatter_ReplacesRawDemuxPeekErrorsAndDetectsNoise()
+    {
+        Assert.True(LibVlcErrorFormatter.IsSecondaryDemuxProbeNoise("mjpeg", "cannot peek"));
+        Assert.True(LibVlcErrorFormatter.IsSecondaryDemuxProbeNoise("ps", "cannot peek"));
+        Assert.False(LibVlcErrorFormatter.IsSecondaryDemuxProbeNoise("mp4", "MP4 plugin discarded (no moov box)"));
+
+        var msg = LibVlcErrorFormatter.FormatFriendlyError("clip.mp4", "mjpeg: cannot peek");
+        Assert.DoesNotContain("mjpeg", msg);
+        Assert.Contains("incomplete, empty, or damaged", msg);
+
+        Assert.Equal(MediaType.Video, FrogPlayer.Core.Events.MediaFileExtensions.ClassifyExtension("clip.m2ts"));
+        Assert.Equal(MediaType.Audio, FrogPlayer.Core.Events.MediaFileExtensions.ClassifyExtension("song.aiff"));
     }
 }
 

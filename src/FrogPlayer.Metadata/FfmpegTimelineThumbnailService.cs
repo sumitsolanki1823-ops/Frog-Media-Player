@@ -12,6 +12,48 @@ public interface ITimelineThumbnailService
         string mediaPath,
         TimeSpan position,
         CancellationToken cancellationToken = default);
+
+    Task<Result<string, MediaError>> GenerateThumbnailContactSheetAsync(
+        string mediaPath,
+        string outputPath,
+        TimeSpan mediaDuration,
+        CancellationToken cancellationToken = default);
+}
+
+/// <summary>
+/// Builds FFmpeg arguments for 4x4 thumbnail contact sheets (MPC-HC / K-Lite style).
+/// </summary>
+public static class FfmpegContactSheetCommandBuilder
+{
+    public static IReadOnlyList<string> BuildArguments(string inputPath, string outputPath, TimeSpan mediaDuration)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(inputPath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(outputPath);
+
+        var intervalSec = mediaDuration.TotalSeconds >= 16.0
+            ? Math.Max(1.0, mediaDuration.TotalSeconds / 16.0)
+            : 1.0;
+
+        var filterGraph = mediaDuration.TotalSeconds >= 4.0
+            ? string.Create(CultureInfo.InvariantCulture, $"fps=1/{intervalSec:0.###},scale=320:-1:flags=lanczos,tile=4x4:padding=6:margin=6:color=#0B0F17")
+            : "thumbnail=n=16,scale=320:-1:flags=lanczos,tile=4x4:padding=6:margin=6:color=#0B0F17";
+
+        return
+        [
+            "-hide_banner",
+            "-loglevel", "error",
+            "-nostdin",
+            "-i", Path.GetFullPath(inputPath),
+            "-map", "0:v:0",
+            "-frames:v", "1",
+            "-vf", filterGraph,
+            "-an",
+            "-sn",
+            "-dn",
+            "-y",
+            Path.GetFullPath(outputPath),
+        ];
+    }
 }
 
 public sealed class FfmpegTimelineThumbnailService : ITimelineThumbnailService
@@ -192,5 +234,53 @@ public sealed class FfmpegTimelineThumbnailService : ITimelineThumbnailService
 
     private static Result<string, MediaError> CancelledResult() =>
         Result.Failure<string, MediaError>(new MediaError(MediaErrorCode.Cancelled, "Thumbnail request cancelled."));
+
+    public async Task<Result<string, MediaError>> GenerateThumbnailContactSheetAsync(
+        string mediaPath,
+        string outputPath,
+        TimeSpan mediaDuration,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(mediaPath) || !File.Exists(mediaPath))
+        {
+            return Result.Failure<string, MediaError>(
+                new MediaError(MediaErrorCode.NotFound, "Contact sheets require a local video file."));
+        }
+
+        if (string.IsNullOrWhiteSpace(outputPath))
+        {
+            return Result.Failure<string, MediaError>(
+                new MediaError(MediaErrorCode.InvalidInput, "Output file path cannot be empty."));
+        }
+
+        var fullOutput = Path.GetFullPath(outputPath);
+        var outDir = Path.GetDirectoryName(fullOutput);
+        if (!string.IsNullOrEmpty(outDir))
+        {
+            Directory.CreateDirectory(outDir);
+        }
+
+        var arguments = FfmpegContactSheetCommandBuilder.BuildArguments(mediaPath, fullOutput, mediaDuration);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(45));
+
+        var execution = await _processRunner.RunAsync(
+            "ffmpeg",
+            arguments,
+            cancellationToken: timeout.Token).ConfigureAwait(false);
+
+        if (execution.IsFailure)
+        {
+            return Result.Failure<string, MediaError>(execution.Error);
+        }
+
+        if (execution.Value.ExitCode != 0 || !File.Exists(fullOutput) || new FileInfo(fullOutput).Length == 0)
+        {
+            return Result.Failure<string, MediaError>(
+                new MediaError(MediaErrorCode.ProcessFailed, $"FFmpeg contact sheet failed: {execution.Value.StandardError}"));
+        }
+
+        return Result.Success<string, MediaError>(fullOutput);
+    }
 
 }

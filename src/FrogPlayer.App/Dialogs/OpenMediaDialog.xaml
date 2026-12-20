@@ -34,7 +34,12 @@
               <ColumnDefinition Width="*" />
               <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <ListBox x:Name="SelectedFilesList" Grid.Column="0" Margin="0,0,10,0" />
+            <ListBox x:Name="SelectedFilesList"
+                     Grid.Column="0"
+                     Margin="0,0,10,0"
+                     AllowDrop="True"
+                     DragOver="SelectedFilesList_DragOver"
+                     Drop="SelectedFilesList_Drop" />
             <StackPanel Grid.Column="1">
               <Button Content="+ Add..." Style="{DynamicResource FluentPillButton}" Width="96" Margin="0,0,0,8" Click="AddFilesButton_Click" />
               <Button Content="- Remove" Style="{DynamicResource FluentPillButton}" Width="96" Click="RemoveFileButton_Click" />

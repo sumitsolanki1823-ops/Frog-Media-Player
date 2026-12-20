@@ -14,11 +14,16 @@ public sealed partial class PlaylistViewModel : ObservableObject, IDisposable
 {
     private readonly IMediaPlaybackEngine _engine;
     private readonly PlaybackQueueManager _queueManager;
+    private readonly IMediaEventBus _eventBus;
     private readonly IUiDispatcher _dispatcher;
     private readonly IDisposable _stateSub;
+    private int _consecutiveErrorSkips;
 
     [ObservableProperty]
     private MediaItem? _currentItem;
+
+    [ObservableProperty]
+    private bool _hasMultipleItems;
 
     [ObservableProperty]
     private bool _isShuffleEnabled;
@@ -44,19 +49,29 @@ public sealed partial class PlaylistViewModel : ObservableObject, IDisposable
 
         _engine = engine;
         _queueManager = queueManager;
+        _eventBus = eventBus;
         _dispatcher = dispatcher;
         _stateSub = eventBus.Subscribe<PlaybackStateChangedEvent>(OnPlaybackStateChanged);
+        Queue.CollectionChanged += (_, _) => HasMultipleItems = Queue.Count > 1;
     }
 
     public async Task AddPathsAsync(IEnumerable<string> paths, bool autoPlayFirst = true, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(paths);
         var added = new List<MediaItem>();
+        var skippedEmptyCount = 0;
 
-        foreach (var rawPath in paths)
+        var expandedPaths = ExpandDirectoriesAndFiles(paths);
+        foreach (var rawPath in expandedPaths)
         {
             if (string.IsNullOrWhiteSpace(rawPath) || !File.Exists(rawPath))
             {
+                continue;
+            }
+
+            if (TryGetFileLength(rawPath) == 0)
+            {
+                skippedEmptyCount++;
                 continue;
             }
 
@@ -90,8 +105,16 @@ public sealed partial class PlaylistViewModel : ObservableObject, IDisposable
 
         if (added.Count == 0)
         {
+            if (skippedEmptyCount > 0)
+            {
+                _eventBus.Publish(new PlaybackErrorEvent(
+                    $"Skipped {skippedEmptyCount} empty (0-byte) or incomplete file(s). No playable media found."));
+            }
+
             return;
         }
+
+        _consecutiveErrorSkips = 0;
 
         var allItems = Queue.Concat(added).ToArray();
         _queueManager.Load(allItems, IsShuffleEnabled);
@@ -335,6 +358,11 @@ public sealed partial class PlaylistViewModel : ObservableObject, IDisposable
 
     private void OnPlaybackStateChanged(PlaybackStateChangedEvent evt)
     {
+        if (evt.Current == PlaybackState.Playing)
+        {
+            _consecutiveErrorSkips = 0;
+        }
+
         if (evt.Current == PlaybackState.Completed)
         {
             var next = _queueManager.MoveNext();
@@ -348,9 +376,105 @@ public sealed partial class PlaylistViewModel : ObservableObject, IDisposable
                 PlaylistCompleted?.Invoke(this, EventArgs.Empty);
             }
         }
+        else if (evt.Current == PlaybackState.Error &&
+                 Queue.Count > 1 &&
+                 _consecutiveErrorSkips < Queue.Count - 1)
+        {
+            var next = AdvancePastBrokenItem(evt.Item);
+            if (next is not null)
+            {
+                _consecutiveErrorSkips++;
+                _dispatcher.Invoke(() => CurrentItem = next);
+                _ = _engine.OpenAsync(next);
+            }
+        }
         else if (evt.Item is not null)
         {
             _dispatcher.Invoke(() => CurrentItem = evt.Item);
+        }
+    }
+
+    private MediaItem? AdvancePastBrokenItem(MediaItem? failedItem)
+    {
+        var candidate = RepeatMode == RepeatMode.RepeatOne ? null : _queueManager.MoveNext();
+        if (candidate is not null && !ReferenceEquals(candidate, failedItem) && candidate.Id != failedItem?.Id)
+        {
+            return candidate;
+        }
+
+        var list = Queue;
+        if (list.Count <= 1)
+        {
+            return null;
+        }
+
+        var idx = failedItem is null
+            ? -1
+            : list.ToList().FindIndex(x => x.Id == failedItem.Id);
+        var nextIdx = (idx + 1) % list.Count;
+        var fallback = list[nextIdx];
+        if (fallback.Id == failedItem?.Id)
+        {
+            return null;
+        }
+
+        _queueManager.SelectItem(fallback);
+        return fallback;
+    }
+
+    private static IEnumerable<string> ExpandDirectoriesAndFiles(IEnumerable<string> paths)
+    {
+        foreach (var path in paths)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                continue;
+            }
+
+            if (Directory.Exists(path))
+            {
+                IEnumerable<string> nested;
+                try
+                {
+                    nested = Directory.EnumerateFiles(path, "*.*", SearchOption.AllDirectories)
+                        .Where(static p => MediaFileExtensions.ClassifyExtension(p) != MediaType.Unknown)
+                        .OrderBy(static p => p, StringComparer.OrdinalIgnoreCase)
+                        .ToArray();
+                }
+                catch (IOException)
+                {
+                    continue;
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    continue;
+                }
+
+                foreach (var f in nested)
+                {
+                    yield return f;
+                }
+            }
+            else
+            {
+                yield return path;
+            }
+        }
+    }
+
+    private static long TryGetFileLength(string path)
+    {
+        try
+        {
+            return new FileInfo(path).Length;
+        }
+        catch (IOException)
+        {
+            return -1;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return -1;
         }
     }
 

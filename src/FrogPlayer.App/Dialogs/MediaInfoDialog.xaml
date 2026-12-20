@@ -133,8 +133,12 @@
       <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
         <Button Content="Save Metadata"
                 Style="{DynamicResource FluentPillButton}"
-                Margin="0,0,10,0"
+                Margin="0,0,8,0"
                 Command="{Binding VideoControls.SaveMetadataCommand}" />
+        <Button Content="Copy Codec Report"
+                Style="{DynamicResource FluentPillButton}"
+                Margin="0,0,10,0"
+                Click="CopyReportButton_Click" />
         <TextBlock Text="{Binding VideoControls.MetadataSaveStatus}"
                    Foreground="{DynamicResource FrogAccentBrush}"
                    VerticalAlignment="Center" />

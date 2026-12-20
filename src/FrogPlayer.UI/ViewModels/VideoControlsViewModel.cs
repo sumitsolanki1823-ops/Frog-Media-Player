@@ -561,6 +561,47 @@ public sealed partial class VideoControlsViewModel : ObservableObject, IDisposab
     }
 
     [RelayCommand]
+    private async Task ExportContactSheetAsync(CancellationToken cancellationToken)
+    {
+        var media = _engine.CurrentMedia;
+        if (media is null)
+        {
+            SnapshotStatus = "Open a local video before generating a thumbnail contact sheet.";
+            return;
+        }
+
+        if (_timelineThumbnailService is null)
+        {
+            SnapshotStatus = "FFmpeg thumbnail service unavailable.";
+            return;
+        }
+
+        if (!Uri.TryCreate(media.SourceUri, UriKind.Absolute, out var uri) || !uri.IsFile || !File.Exists(media.SourceUri))
+        {
+            SnapshotStatus = "Contact sheets require a local video file.";
+            return;
+        }
+
+        SnapshotStatus = "Generating 4x4 thumbnail contact sheet...";
+        var pictures = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
+        var folder = string.IsNullOrWhiteSpace(pictures) ? Path.GetTempPath() : Path.Combine(pictures, "FrogPlayer");
+        var fileName = $"FrogSheet_{DateTime.Now:yyyyMMdd_HHmmss}.png";
+        var outputPath = Path.Combine(folder, fileName);
+        var duration = _engine.Duration > TimeSpan.Zero ? _engine.Duration : media.Duration;
+
+        var result = await _timelineThumbnailService
+            .GenerateThumbnailContactSheetAsync(media.SourceUri, outputPath, duration, cancellationToken)
+            .ConfigureAwait(false);
+
+        _dispatcher.Invoke(() =>
+        {
+            SnapshotStatus = result.IsSuccess
+                ? $"Saved contact sheet: {fileName}"
+                : $"Contact sheet failed: {result.Error.Message}";
+        });
+    }
+
+    [RelayCommand]
     private void RefreshTracks()
     {
         var audio = _engine.GetAudioTracks();
@@ -799,6 +840,8 @@ public sealed partial class VideoControlsViewModel : ObservableObject, IDisposab
             $"Audio: {aCodec} | {telemetry.AudioChannels} ch @ {telemetry.AudioSampleRate} Hz"));
         sb.AppendLine(string.Create(CultureInfo.InvariantCulture,
             $"Stream Stats: Read {telemetry.ReadBytes / 1024.0:0.0} KB | Bitrate {telemetry.DemuxBitrateKbps:0.0} kbps | Decoded {telemetry.DecodedVideoFrames} frames (Lost {telemetry.LostVideoFrames})"));
+        sb.AppendLine(string.Create(CultureInfo.InvariantCulture,
+            $"Pipeline: HW={(_engine.UseHardwareDecoding ? _engine.HardwareDecoderProfile : "Software")} | AudioOut={_engine.AudioOutputEngine} | Buffer={_engine.FileCachingMs}ms/{_engine.NetworkCachingMs}ms"));
 
         var text = sb.ToString().TrimEnd();
         _dispatcher.Invoke(() =>
@@ -812,7 +855,7 @@ public sealed partial class VideoControlsViewModel : ObservableObject, IDisposab
             InfoSource = media.SourceUri;
             InfoCodecDetails = string.Create(
                 CultureInfo.InvariantCulture,
-                $"Stream 0 (Video)\n  Codec: {vCodec}\n  Resolution: {w}x{h}\n  Frame rate: {telemetry.Fps:0.##} fps\n  HDR: {(probed?.IsHdr == true ? "Yes" : "No")}\n\nStream 1 (Audio)\n  Codec: {aCodec}\n  Channels: {telemetry.AudioChannels}\n  Sample rate: {telemetry.AudioSampleRate} Hz");
+                $"Stream 0 (Video)\n  Codec: {vCodec}\n  Resolution: {w}x{h}\n  Frame rate: {telemetry.Fps:0.##} fps\n  HDR: {(probed?.IsHdr == true ? "Yes" : "No")}\n\nStream 1 (Audio)\n  Codec: {aCodec}\n  Channels: {telemetry.AudioChannels}\n  Sample rate: {telemetry.AudioSampleRate} Hz\n\nDecoder & Output Pipeline\n  HW Decode: {(_engine.UseHardwareDecoding ? _engine.HardwareDecoderProfile : "Disabled (CPU)")}\n  Audio Output: {_engine.AudioOutputEngine}\n  Audio Normalize: {(_engine.AudioNormalize ? "On" : "Off")} | Deinterlace: {SelectedDeinterlaceMode}\n  File Cache: {_engine.FileCachingMs} ms | Net Cache: {_engine.NetworkCachingMs} ms");
             UpdateLiveTelemetryFields(telemetry);
         });
         return text;

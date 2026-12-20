@@ -119,6 +119,13 @@ public sealed class SubtitleAndMediaPipelineTests
         Assert.Equal(TimeSpan.FromSeconds(5), progress.ProcessedDuration);
         Assert.Equal(2.5, progress.SpeedMultiplier);
         Assert.False(progress.IsFinished);
+
+        var legacyProgressParser = new FfmpegProgressParser();
+        Assert.Null(legacyProgressParser.FeedLine("out_time_ms=5000000"));
+        var legacyProgress = legacyProgressParser.FeedLine("progress=continue");
+
+        Assert.NotNull(legacyProgress);
+        Assert.Equal(TimeSpan.FromSeconds(5), legacyProgress.ProcessedDuration);
     }
 
     [Fact]

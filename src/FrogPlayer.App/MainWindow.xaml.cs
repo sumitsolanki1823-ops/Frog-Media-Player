@@ -57,6 +57,7 @@ public partial class MainWindow : Window
         _keybindings = keybindings;
         DataContext = _viewModel;
 
+        SourceInitialized += (_, _) => ApplyWindowThemeBackdrop(this);
         Loaded += MainWindow_Loaded;
         Closed += MainWindow_Closed;
         _fullscreenIdleTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
@@ -129,7 +130,14 @@ public partial class MainWindow : Window
         }
         else if (e.PropertyName == nameof(TransportViewModel.PlaybackState))
         {
-            WindowsSystemInterop.SetPlaybackSleepPrevention(_viewModel.Transport.PlaybackState == PlaybackState.Playing);
+            var isPlaying = _viewModel.Transport.PlaybackState == PlaybackState.Playing;
+            WindowsSystemInterop.SetPlaybackSleepPrevention(isPlaying);
+            if (_viewModel.Transport.PlaybackState is PlaybackState.Stopped or PlaybackState.Error)
+            {
+                FullscreenPillTransform.X = 0;
+                FullscreenPillTransform.Y = 0;
+                _viewModel.IsFullscreenControlsVisible = false;
+            }
         }
     }
 
@@ -229,7 +237,10 @@ public partial class MainWindow : Window
         if ((DateTime.UtcNow - _lastFullscreenActivityUtc).TotalMilliseconds >= timeoutMs)
         {
             _viewModel.IsFullscreenControlsVisible = false;
-            Mouse.OverrideCursor = Cursors.None;
+            if (_viewModel.Transport.PlaybackState is not (PlaybackState.Stopped or PlaybackState.Error))
+            {
+                Mouse.OverrideCursor = Cursors.None;
+            }
         }
     }
 
@@ -874,7 +885,7 @@ public partial class MainWindow : Window
         {
             Title = "Open Media or Playlist",
             Multiselect = true,
-            Filter = "Media & Playlists|*.mp4;*.mkv;*.webm;*.avi;*.mov;*.wmv;*.flv;*.m4v;*.mp3;*.flac;*.wav;*.aac;*.ogg;*.opus;*.m3u;*.m3u8;*.pls;*.xspf|All Files|*.*",
+            Filter = "Media & Playlists|*.mp4;*.mkv;*.webm;*.avi;*.mov;*.wmv;*.flv;*.m4v;*.ts;*.m2ts;*.mts;*.mpg;*.mpeg;*.vob;*.3gp;*.ogv;*.mp3;*.flac;*.wav;*.aac;*.m4a;*.ogg;*.opus;*.wma;*.alac;*.aiff;*.m3u;*.m3u8;*.pls;*.xspf|All Files|*.*",
         };
 
         if (dialog.ShowDialog(this) == true)

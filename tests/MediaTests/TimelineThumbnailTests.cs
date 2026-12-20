@@ -45,6 +45,25 @@ public sealed class TimelineThumbnailTests : IDisposable
         Assert.Equal(0, runner.RunCount);
     }
 
+    [Fact]
+    public async Task GenerateThumbnailContactSheet_InvokesFfmpegWithFourByFourTileFilter()
+    {
+        Directory.CreateDirectory(_tempDir);
+        var mediaPath = Path.Combine(_tempDir, "movie.mkv");
+        var outPath = Path.Combine(_tempDir, "sheet.png");
+        await File.WriteAllBytesAsync(mediaPath, [0x1a, 0x45, 0xdf, 0xa3]);
+
+        var runner = new FakeFfmpegRunner();
+        var service = new FfmpegTimelineThumbnailService(runner, Path.Combine(_tempDir, "cache"));
+
+        var result = await service.GenerateThumbnailContactSheetAsync(mediaPath, outPath, TimeSpan.FromSeconds(160));
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(Path.GetFullPath(outPath), result.Value);
+        Assert.Equal(1, runner.RunCount);
+        Assert.Contains(runner.LastArguments, a => a.Contains("tile=4x4", StringComparison.Ordinal) && a.Contains("fps=1/10", StringComparison.Ordinal));
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_tempDir))

@@ -112,6 +112,8 @@ public sealed partial class LibVlcPlaybackEngine : IMediaPlaybackEngine, ILibVlc
     public ABRepeatRange? ABRepeat { get; private set; }
     public int CurrentChapter => Volatile.Read(ref _disposed) == 0 ? _mediaPlayer.Chapter : -1;
     public bool UseHardwareDecoding { get; set; } = true;
+    public string HardwareDecoderProfile { get; set; } = "Auto (D3D11VA)";
+    public string AudioOutputEngine { get; set; } = "Auto";
     public int FileCachingMs { get; set; } = 300;
     public int NetworkCachingMs { get; set; } = 1000;
     public bool UseRtspOverTcp { get; set; }
@@ -945,7 +947,17 @@ public sealed partial class LibVlcPlaybackEngine : IMediaPlaybackEngine, ILibVlc
 
     private void ApplyMediaFilterOptions(Media media, bool isStream)
     {
-        media.AddOption(UseHardwareDecoding ? ":avcodec-hw=d3d11va" : ":avcodec-hw=none");
+        foreach (var opt in LibVlcDecoderOptionMapper.BuildDecoderOptions(UseHardwareDecoding, HardwareDecoderProfile))
+        {
+            media.AddOption(opt);
+        }
+
+        var aoutOpt = LibVlcDecoderOptionMapper.ResolveAudioOutputOption(AudioOutputEngine);
+        if (!string.IsNullOrEmpty(aoutOpt))
+        {
+            media.AddOption(aoutOpt);
+        }
+
         if (FileCachingMs > 0)
         {
             media.AddOption(string.Create(CultureInfo.InvariantCulture, $":file-caching={Math.Clamp(FileCachingMs, 100, 10000)}"));
@@ -1209,6 +1221,7 @@ public sealed partial class LibVlcPlaybackEngine : IMediaPlaybackEngine, ILibVlc
                 _mediaPlayer.SetPause(true);
             }
 
+            _lastEngineErrorLog = null;
             TransitionTo(PlaybackState.Playing);
         });
 
@@ -1280,7 +1293,11 @@ public sealed partial class LibVlcPlaybackEngine : IMediaPlaybackEngine, ILibVlc
 
         if (e.Level == LibVLCSharp.Shared.LogLevel.Error)
         {
-            _lastEngineErrorLog = $"{e.Module}: {e.Message}";
+            if (string.IsNullOrWhiteSpace(_lastEngineErrorLog) ||
+                !LibVlcErrorFormatter.IsSecondaryDemuxProbeNoise(e.Module, e.Message))
+            {
+                _lastEngineErrorLog = $"{e.Module}: {e.Message}";
+            }
         }
 
         _eventBus.Publish(new EngineLogMessageEvent(
@@ -1354,9 +1371,7 @@ public sealed partial class LibVlcPlaybackEngine : IMediaPlaybackEngine, ILibVlc
         {
             TransitionTo(PlaybackState.Error);
             LogPlaybackError(_logger, CurrentMedia?.DisplayName);
-            var detail = string.IsNullOrWhiteSpace(_lastEngineErrorLog)
-                ? $"Playback failed for '{CurrentMedia?.DisplayName ?? "media"}'."
-                : $"Playback failed: {_lastEngineErrorLog}";
+            var detail = LibVlcErrorFormatter.FormatFriendlyError(CurrentMedia?.DisplayName, _lastEngineErrorLog);
             _eventBus.Publish(new PlaybackErrorEvent(detail));
         });
 

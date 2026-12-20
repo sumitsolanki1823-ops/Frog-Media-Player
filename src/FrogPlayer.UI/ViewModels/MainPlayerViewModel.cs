@@ -39,9 +39,9 @@ public sealed partial class MainPlayerViewModel : ObservableObject, IDisposable
     public LibraryViewModel Library { get; }
     public EqualizerViewModel Equalizer { get; }
     public VideoControlsViewModel VideoControls { get; }
-        public ConversionViewModel Conversion { get; }
-        public StreamingViewModel Streaming { get; }
-        public SettingsViewModel Settings { get; }
+    public ConversionViewModel Conversion { get; }
+    public StreamingViewModel Streaming { get; }
+    public SettingsViewModel Settings { get; }
 
     public ObservableCollection<string> RecentMedia { get; } = [];
     public ObservableCollection<WatchHistoryEntryView> HistoryEntries { get; } = [];
@@ -114,13 +114,7 @@ public sealed partial class MainPlayerViewModel : ObservableObject, IDisposable
         Streaming.PropertyChanged += OnStreamingPropertyChanged;
         Playlist.PlaylistCompleted += OnPlaylistCompleted;
 
-        if (_engine is not null)
-        {
-            _engine.UseHardwareDecoding = Settings.EnableHardwareDecoding;
-            _engine.FileCachingMs = Settings.FileCachingMs;
-            _engine.NetworkCachingMs = Settings.NetworkCachingMs;
-            _engine.UseRtspOverTcp = Settings.UseRtspOverTcp;
-        }
+        SyncEngineOptionsFromSettings();
         Streaming.UseRtspOverTcp = Settings.UseRtspOverTcp;
 
         if (eventBus is not null && engine is not null)
@@ -137,12 +131,11 @@ public sealed partial class MainPlayerViewModel : ObservableObject, IDisposable
 
     public void SyncAfterSettingsLoaded()
     {
-        if (_engine is not null)
+        SyncEngineOptionsFromSettings();
+        VideoControls.IsNormalizeEnabled = Settings.EnableDynamicRangeNormalizer;
+        if (Enum.TryParse<FrogPlayer.VideoEngine.DeinterlaceAlgorithm>(Settings.DefaultDeinterlace, true, out var deinterlace))
         {
-            _engine.UseHardwareDecoding = Settings.EnableHardwareDecoding;
-            _engine.FileCachingMs = Settings.FileCachingMs;
-            _engine.NetworkCachingMs = Settings.NetworkCachingMs;
-            _engine.UseRtspOverTcp = Settings.UseRtspOverTcp;
+            VideoControls.SelectedDeinterlaceMode = deinterlace;
         }
         Streaming.UseRtspOverTcp = Settings.UseRtspOverTcp;
         Streaming.PreferredQualityKey = Settings.PreferredQuality;
@@ -495,27 +488,43 @@ public sealed partial class MainPlayerViewModel : ObservableObject, IDisposable
         }
     }
 
+    private void SyncEngineOptionsFromSettings()
+    {
+        if (_engine is null)
+        {
+            return;
+        }
+
+        _engine.UseHardwareDecoding = Settings.EnableHardwareDecoding;
+        _engine.HardwareDecoderProfile = Settings.HardwareDecoderProfile;
+        _engine.AudioOutputEngine = Settings.AudioOutputEngine;
+        _engine.FileCachingMs = Settings.FileCachingMs;
+        _engine.NetworkCachingMs = Settings.NetworkCachingMs;
+        _engine.UseRtspOverTcp = Settings.UseRtspOverTcp;
+    }
+
     private void OnSettingsPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(SettingsViewModel.EnableHardwareDecoding) && _engine is not null)
+        if (e.PropertyName is nameof(SettingsViewModel.EnableHardwareDecoding)
+            or nameof(SettingsViewModel.HardwareDecoderProfile)
+            or nameof(SettingsViewModel.AudioOutputEngine)
+            or nameof(SettingsViewModel.FileCachingMs)
+            or nameof(SettingsViewModel.NetworkCachingMs))
         {
-            _engine.UseHardwareDecoding = Settings.EnableHardwareDecoding;
+            SyncEngineOptionsFromSettings();
         }
-        else if (e.PropertyName == nameof(SettingsViewModel.FileCachingMs) && _engine is not null)
+        else if (e.PropertyName == nameof(SettingsViewModel.EnableDynamicRangeNormalizer))
         {
-            _engine.FileCachingMs = Settings.FileCachingMs;
+            VideoControls.IsNormalizeEnabled = Settings.EnableDynamicRangeNormalizer;
         }
-        else if (e.PropertyName == nameof(SettingsViewModel.NetworkCachingMs) && _engine is not null)
+        else if (e.PropertyName == nameof(SettingsViewModel.DefaultDeinterlace) &&
+                 Enum.TryParse<FrogPlayer.VideoEngine.DeinterlaceAlgorithm>(Settings.DefaultDeinterlace, true, out var deinterlace))
         {
-            _engine.NetworkCachingMs = Settings.NetworkCachingMs;
+            VideoControls.SelectedDeinterlaceMode = deinterlace;
         }
         else if (e.PropertyName == nameof(SettingsViewModel.UseRtspOverTcp))
         {
-            if (_engine is not null)
-            {
-                _engine.UseRtspOverTcp = Settings.UseRtspOverTcp;
-            }
-
+            SyncEngineOptionsFromSettings();
             Streaming.UseRtspOverTcp = Settings.UseRtspOverTcp;
         }
         else if (e.PropertyName == nameof(SettingsViewModel.SubtitleFontSize))

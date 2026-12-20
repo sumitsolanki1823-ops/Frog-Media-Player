@@ -42,9 +42,20 @@
       <TabItem Header="Playback Settings">
         <ScrollViewer Margin="12" VerticalScrollBarVisibility="Auto">
           <StackPanel>
-            <TextBlock Text="Decoding, Caching, Audio &amp; Subtitles" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12" />
+            <TextBlock Text="LAV / Codec Pipeline, Caching &amp; Audio Engine" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12" />
 
-            <CheckBox Content="Enable GPU Hardware Decoding (D3D11VA)" IsChecked="{Binding Settings.EnableHardwareDecoding, Mode=TwoWay}" Margin="0,0,0,10" />
+            <CheckBox Content="Enable GPU Hardware Decoding (D3D11VA / DXVA2)" IsChecked="{Binding Settings.EnableHardwareDecoding, Mode=TwoWay}" Margin="0,0,0,10" />
+
+            <TextBlock Text="Hardware Video Decoder Profile" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+            <ComboBox Width="260" HorizontalAlignment="Left" ItemsSource="{Binding Settings.AvailableHardwareProfiles}" SelectedItem="{Binding Settings.HardwareDecoderProfile, Mode=TwoWay}" Margin="0,0,0,12" />
+
+            <TextBlock Text="Audio Output Backend (WASAPI / DirectSound)" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+            <ComboBox Width="260" HorizontalAlignment="Left" ItemsSource="{Binding Settings.AvailableAudioOutputEngines}" SelectedItem="{Binding Settings.AudioOutputEngine, Mode=TwoWay}" Margin="0,0,0,12" />
+
+            <TextBlock Text="Default Deinterlace Filter" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+            <ComboBox Width="260" HorizontalAlignment="Left" ItemsSource="{Binding Settings.AvailableDeinterlaceModes}" SelectedItem="{Binding Settings.DefaultDeinterlace, Mode=TwoWay}" Margin="0,0,0,12" />
+
+            <CheckBox Content="Enable Audio Volume Normalizer (Night Mode)" IsChecked="{Binding Settings.EnableDynamicRangeNormalizer, Mode=TwoWay}" Margin="0,0,0,10" />
             <CheckBox Content="Use RTSP over TCP (Firewall / NAT Cameras)" IsChecked="{Binding Settings.UseRtspOverTcp, Mode=TwoWay}" Margin="0,0,0,14" />
 
             <TextBlock Text="{Binding Settings.FileCachingMs, StringFormat='Local File Caching Buffer: {0} ms'}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />

@@ -18,6 +18,18 @@ public sealed partial class SettingsViewModel : ObservableObject
     private bool _enableHardwareDecoding = true;
 
     [ObservableProperty]
+    private string _hardwareDecoderProfile = "Auto (D3D11VA)";
+
+    [ObservableProperty]
+    private string _audioOutputEngine = "Auto";
+
+    [ObservableProperty]
+    private bool _enableDynamicRangeNormalizer;
+
+    [ObservableProperty]
+    private string _defaultDeinterlace = "Off";
+
+    [ObservableProperty]
     private bool _resumePlayback = true;
 
     [ObservableProperty]
@@ -60,6 +72,12 @@ public sealed partial class SettingsViewModel : ObservableObject
     private string _saveStatus = string.Empty;
 
     public IReadOnlyList<string> AvailableThemes { get; } = ["FrogCobalt", "FrogDark", "FrogLight", "FrogEmerald"];
+    public IReadOnlyList<string> AvailableHardwareProfiles { get; } =
+        ["Auto (D3D11VA)", "DXVA2 (Legacy GPU)", "Direct3D11 Zero-Copy", "Software (FFmpeg CPU)"];
+    public IReadOnlyList<string> AvailableAudioOutputEngines { get; } =
+        ["Auto", "MMDevice (WASAPI)", "DirectSound", "WaveOut"];
+    public IReadOnlyList<string> AvailableDeinterlaceModes { get; } =
+        ["Off", "Yadif", "Yadif2x", "Bob", "Linear"];
     public IReadOnlyList<string> AvailableQualityChoices { get; } =
         ["Auto", "2160p", "1440p", "1080p", "720p", "480p", "360p", "240p", "144p", "Original"];
     public IReadOnlyList<string> RecentMediaPaths { get; private set; } = Array.Empty<string>();
@@ -76,6 +94,10 @@ public sealed partial class SettingsViewModel : ObservableObject
         var loaded = await _store.LoadAsync(cancellationToken).ConfigureAwait(false);
         SelectedTheme = loaded.Theme;
         EnableHardwareDecoding = loaded.EnableHardwareDecoding;
+        HardwareDecoderProfile = string.IsNullOrWhiteSpace(loaded.HardwareDecoderProfile) ? "Auto (D3D11VA)" : loaded.HardwareDecoderProfile;
+        AudioOutputEngine = string.IsNullOrWhiteSpace(loaded.AudioOutputEngine) ? "Auto" : loaded.AudioOutputEngine;
+        EnableDynamicRangeNormalizer = loaded.EnableDynamicRangeNormalizer;
+        DefaultDeinterlace = string.IsNullOrWhiteSpace(loaded.DefaultDeinterlace) ? "Off" : loaded.DefaultDeinterlace;
         ResumePlayback = loaded.ResumePlayback;
         LoudnessTargetLufs = loaded.LoudnessTargetLufs;
         SubtitleFontSize = loaded.SubtitleFontSize > 0 ? loaded.SubtitleFontSize : 22.0;
@@ -115,6 +137,10 @@ public sealed partial class SettingsViewModel : ObservableObject
         {
             Theme = SelectedTheme,
             EnableHardwareDecoding = EnableHardwareDecoding,
+            HardwareDecoderProfile = HardwareDecoderProfile,
+            AudioOutputEngine = AudioOutputEngine,
+            EnableDynamicRangeNormalizer = EnableDynamicRangeNormalizer,
+            DefaultDeinterlace = DefaultDeinterlace,
             ResumePlayback = ResumePlayback,
             LoudnessTargetLufs = LoudnessTargetLufs,
             SubtitleFontSize = SubtitleFontSize,

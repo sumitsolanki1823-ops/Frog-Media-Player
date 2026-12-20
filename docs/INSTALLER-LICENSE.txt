@@ -1,0 +1,49 @@
+FROG PLAYER - LICENSE & THIRD-PARTY NOTICES
+===========================================================================
+
+Frog Player Desktop Application
+Copyright (c) 2026 FrogPlayer Studio. All rights reserved.
+
+Frog Player enforces strict separation between its core .NET 8 application
+code and third-party native media libraries. Please review the components
+and applicable open-source licenses bundled or supported by this software:
+
+---------------------------------------------------------------------------
+1. LibVLC & LibVLCSharp
+---------------------------------------------------------------------------
+* Integration: Dynamic linking (libvlc.dll, libvlccore.dll)
+* License: GNU Lesser General Public License v2.1 or later (LGPL-2.1+)
+* Notes: Distributed as replaceable dynamic libraries under libvlc\win-x64.
+  Never statically linked into proprietary code.
+
+---------------------------------------------------------------------------
+2. FFmpeg / FFprobe (Optional Out-of-Process Tool)
+---------------------------------------------------------------------------
+* Integration: Out-of-process CLI execution only (ffmpeg.exe / ffprobe.exe)
+* License: LGPL-2.1+ or GPL-2.0+ (depending on the user/system build)
+* Notes: Invoked over standard OS process pipes for probing, conversion,
+  and thumbnail contact sheets. Core binaries are not linked with FFmpeg.
+
+---------------------------------------------------------------------------
+3. yt-dlp (Optional Out-of-Process Stream Resolver)
+---------------------------------------------------------------------------
+* Integration: Out-of-process CLI execution (tools\yt-dlp.exe)
+* License: The Unlicense (Public Domain)
+* Notes: Used only when resolving supported online stream URLs.
+
+---------------------------------------------------------------------------
+4. .NET 8 Runtime, SQLite & Managed Packages
+---------------------------------------------------------------------------
+* Microsoft .NET 8 Windows Desktop Runtime: MIT License
+* CommunityToolkit.Mvvm & Microsoft.Extensions.*: MIT License
+* SQLite (e_sqlite3.dll / Microsoft.Data.Sqlite): Public Domain & MIT
+
+---------------------------------------------------------------------------
+5. Hardware Acceleration & Codec Patents Notice
+---------------------------------------------------------------------------
+Hardware decoding (D3D11VA, DXVA2) relies on your installed Windows GPU
+drivers. Codec playback and patent compliance depend on your operating
+system, region, and installed components. Full license documentation and
+source notices are installed in the application folder (THIRD-PARTY-LICENSES.md).
+
+Click "I Agree" to continue installing Frog Player.

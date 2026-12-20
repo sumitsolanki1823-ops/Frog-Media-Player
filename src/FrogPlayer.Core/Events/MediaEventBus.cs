@@ -89,12 +89,12 @@ public static class MediaFileExtensions
 {
     private static readonly HashSet<string> VideoExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".mp4", ".mkv", ".webm", ".avi", ".mov", ".m4v", ".ts", ".wmv", ".flv"
+        ".mp4", ".mkv", ".webm", ".avi", ".mov", ".m4v", ".ts", ".m2ts", ".mts", ".wmv", ".flv", ".mpg", ".mpeg", ".vob", ".3gp", ".ogv", ".asf", ".divx"
     };
 
     private static readonly HashSet<string> AudioExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".mp3", ".flac", ".wav", ".aac", ".ogg", ".opus", ".m4a", ".alac", ".wma"
+        ".mp3", ".flac", ".wav", ".aac", ".ogg", ".opus", ".m4a", ".m4b", ".alac", ".wma", ".aiff", ".aif", ".mka"
     };
 
     public static MediaType ClassifyExtension(string pathOrExtension)
