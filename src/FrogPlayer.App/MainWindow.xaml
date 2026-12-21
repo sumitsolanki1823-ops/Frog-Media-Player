@@ -6,7 +6,7 @@
         Title="{Binding Transport.Title}"
         Icon="pack://application:,,,/FrogPlayer.App;component/Assets/FrogPlayerIcon.ico"
         Height="660"
-        Width="1040"
+        Width="980"
         MinHeight="480"
         MinWidth="720"
         WindowStartupLocation="CenterScreen"
