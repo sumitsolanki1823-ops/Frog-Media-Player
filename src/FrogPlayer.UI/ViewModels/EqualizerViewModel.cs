@@ -45,6 +45,7 @@ public sealed partial class EqualizerViewModel : ObservableObject
 
     public ObservableCollection<EqualizerBandViewModel> Bands { get; } = [];
     public IReadOnlyList<string> PresetNames { get; } = ParametricEqualizer.BuiltInPresets.Keys.ToArray();
+    public string PresetCountBadge => $"{PresetNames.Count} presets";
 
     public EqualizerViewModel(IAudioPipeline audioPipeline, IMediaPlaybackEngine engine)
     {
@@ -90,6 +91,33 @@ public sealed partial class EqualizerViewModel : ObservableObject
         }
 
         ApplyCurrentBands();
+    }
+
+    [RelayCommand]
+    private void NextPreset() => CyclePreset(1);
+
+    [RelayCommand]
+    private void PreviousPreset() => CyclePreset(-1);
+
+    private void CyclePreset(int delta)
+    {
+        if (PresetNames.Count == 0)
+        {
+            return;
+        }
+
+        var currentIdx = -1;
+        for (int i = 0; i < PresetNames.Count; i++)
+        {
+            if (string.Equals(PresetNames[i], SelectedPresetName, StringComparison.OrdinalIgnoreCase))
+            {
+                currentIdx = i;
+                break;
+            }
+        }
+
+        var nextIdx = ((currentIdx < 0 ? 0 : currentIdx) + delta + PresetNames.Count) % PresetNames.Count;
+        SelectPreset(PresetNames[nextIdx]);
     }
 
     [RelayCommand]

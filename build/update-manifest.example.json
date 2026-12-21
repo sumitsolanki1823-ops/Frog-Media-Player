@@ -1,0 +1,19 @@
+{
+  "appId": "com.frogplayer.desktop",
+  "product": "Frog Player",
+  "channel": "stable",
+  "latestVersion": "2.0.0",
+  "minimumSupportedVersion": "1.0.0",
+  "releaseDate": "2026-12-21",
+  "mandatory": false,
+  "releaseNotes": [
+    "Improved playback performance",
+    "Added new audio features",
+    "Fixed application bugs"
+  ],
+  "downloadUrl": "https://github.com/sumitsolanki1823-ops/Frog-Media-Player/releases/download/v2.0.0/FrogPlayer-Setup-2.0.0.exe",
+  "sha256": "REPLACE_WITH_REAL_SHA256",
+  "fileSize": 0,
+  "expectedPublisher": "FrogPlayer Studio",
+  "releasePageUrl": "https://github.com/sumitsolanki1823-ops/Frog-Media-Player/releases/tag/v2.0.0"
+}

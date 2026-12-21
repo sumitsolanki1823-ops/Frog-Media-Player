@@ -71,6 +71,25 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private string _saveStatus = string.Empty;
 
+    [ObservableProperty]
+    private bool _automaticallyCheckForUpdates = true;
+
+    [ObservableProperty]
+    private bool _automaticallyDownloadUpdates;
+
+    [ObservableProperty]
+    private bool _notifyBeforeInstalling = true;
+
+    [ObservableProperty]
+    private bool _checkForBetaUpdates;
+
+    [ObservableProperty]
+    private string _updateChannel = "stable";
+
+    [ObservableProperty]
+    private string _updateManifestUrl =
+        "https://github.com/sumitsolanki1823-ops/Frog-Media-Player/releases/latest/download/update.json";
+
     public IReadOnlyList<string> AvailableThemes { get; } = ["FrogCobalt", "FrogDark", "FrogLight", "FrogEmerald"];
     public IReadOnlyList<string> AvailableHardwareProfiles { get; } =
         ["Auto (D3D11VA)", "DXVA2 (Legacy GPU)", "Direct3D11 Zero-Copy", "Software (FFmpeg CPU)"];
@@ -112,6 +131,14 @@ public sealed partial class SettingsViewModel : ObservableObject
         PreferredQuality = string.IsNullOrWhiteSpace(loaded.PreferredQuality) ? "Auto" : loaded.PreferredQuality;
         AutoQualityBySpeed = loaded.AutoQualityBySpeed;
         RecentMediaPaths = loaded.RecentMediaPaths;
+        AutomaticallyCheckForUpdates = loaded.AutomaticallyCheckForUpdates;
+        AutomaticallyDownloadUpdates = loaded.AutomaticallyDownloadUpdates;
+        NotifyBeforeInstalling = loaded.NotifyBeforeInstalling;
+        CheckForBetaUpdates = loaded.CheckForBetaUpdates;
+        UpdateChannel = loaded.UpdateChannel;
+        UpdateManifestUrl = string.IsNullOrWhiteSpace(loaded.UpdateManifestUrl)
+            ? "https://github.com/sumitsolanki1823-ops/Frog-Media-Player/releases/latest/download/update.json"
+            : loaded.UpdateManifestUrl;
         _applyThemeCallback?.Invoke(SelectedTheme);
     }
 
@@ -130,7 +157,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task SaveAsync(CancellationToken cancellationToken)
+    public async Task SaveAsync(CancellationToken cancellationToken)
     {
         var current = await _store.LoadAsync(cancellationToken).ConfigureAwait(false);
         var updated = current with
@@ -155,6 +182,12 @@ public sealed partial class SettingsViewModel : ObservableObject
             PreferredQuality = PreferredQuality,
             AutoQualityBySpeed = AutoQualityBySpeed,
             RecentMediaPaths = RecentMediaPaths,
+            AutomaticallyCheckForUpdates = AutomaticallyCheckForUpdates,
+            AutomaticallyDownloadUpdates = AutomaticallyDownloadUpdates,
+            NotifyBeforeInstalling = NotifyBeforeInstalling,
+            CheckForBetaUpdates = CheckForBetaUpdates,
+            UpdateChannel = CheckForBetaUpdates ? "beta" : "stable",
+            UpdateManifestUrl = UpdateManifestUrl,
         };
 
         await _store.SaveAsync(updated, cancellationToken).ConfigureAwait(false);

@@ -23,14 +23,17 @@
         <ScrollViewer Margin="12" VerticalScrollBarVisibility="Auto">
           <StackPanel>
             <WrapPanel Margin="0,0,0,12">
-              <CheckBox Content="Enable EQ" IsChecked="{Binding Equalizer.IsEnabled, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,6" />
-              <ComboBox Width="165"
+              <CheckBox Content="Enable EQ" IsChecked="{Binding Equalizer.IsEnabled, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,10,6" />
+              <Button Content="◀" Style="{DynamicResource NormalToolbarButton}" Width="26" Height="26" Margin="0,0,4,6" ToolTip="Previous EQ Preset" Command="{Binding Equalizer.PreviousPresetCommand}" />
+              <ComboBox Width="170"
                         ItemsSource="{Binding Equalizer.PresetNames}"
                         SelectedItem="{Binding Equalizer.SelectedPresetName, Mode=OneWay}"
                         SelectionChanged="EqPresetCombo_SelectionChanged"
-                        Margin="0,0,12,6" />
+                        Margin="0,0,4,6" />
+              <Button Content="▶" Style="{DynamicResource NormalToolbarButton}" Width="26" Height="26" Margin="0,0,8,6" ToolTip="Next EQ Preset" Command="{Binding Equalizer.NextPresetCommand}" />
+              <TextBlock Text="{Binding Equalizer.PresetCountBadge}" FontSize="11" Foreground="{DynamicResource FrogAccentBrush}" VerticalAlignment="Center" Margin="0,0,12,6" />
               <TextBlock Text="{Binding Equalizer.PreAmpDb, StringFormat='Preamp: {0:+0.0;-0.0;0.0} dB'}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,6" />
-              <Slider Width="120" Minimum="-12" Maximum="12" Value="{Binding Equalizer.PreAmpDb, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,10,6" />
+              <Slider Width="115" Minimum="-12" Maximum="12" Value="{Binding Equalizer.PreAmpDb, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,10,6" />
               <Button Content="Reset Flat" Style="{DynamicResource FluentPillButton}" Margin="0,0,0,6" Command="{Binding Equalizer.ResetFlatCommand}" />
             </WrapPanel>
 

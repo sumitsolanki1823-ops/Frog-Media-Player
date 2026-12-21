@@ -339,5 +339,40 @@ public sealed class PlaybackAndEngineTests
         Assert.Equal(MediaType.Video, FrogPlayer.Core.Events.MediaFileExtensions.ClassifyExtension("clip.m2ts"));
         Assert.Equal(MediaType.Audio, FrogPlayer.Core.Events.MediaFileExtensions.ClassifyExtension("song.aiff"));
     }
+
+    [Fact]
+    public void ParametricEqualizer_ContainsAllVlcAndFrogPresetsWithSafeHeadroom()
+    {
+        Assert.True(ParametricEqualizer.BuiltInPresets.Count >= 25);
+        Assert.Equal(10, ParametricEqualizer.VlcBandFrequenciesHz.Length);
+        Assert.Equal(10, ParametricEqualizer.IsoBandFrequenciesHz.Length);
+
+        string[] expectedVlcPresets =
+        [
+            "Flat", "Classical", "Club", "Dance", "Full Bass", "Full Bass & Treble",
+            "Full Treble", "Headphones", "Large Hall", "Live", "Party", "Pop",
+            "Reggae", "Rock", "Ska", "Soft", "Soft Rock", "Techno",
+        ];
+
+        var eq = new ParametricEqualizer();
+        foreach (var name in expectedVlcPresets)
+        {
+            Assert.True(ParametricEqualizer.BuiltInPresets.TryGetValue(name, out var preset), $"Missing preset: {name}");
+            Assert.Equal(10, preset!.BandGainsDb.Count);
+            eq.ApplyEqualizerPreset(preset);
+            Assert.True(eq.ActivePreset.BandGainsDb.Max() + eq.ActivePreset.PreAmpDb <= 0.0001,
+                $"Preset '{name}' could clip above 0 dBFS.");
+        }
+    }
+
+    [Fact]
+    public void VideoPipelinePolicy_MapsExpandedVlcStylizeEffects()
+    {
+        Assert.Equal("gradfun", VideoPipelinePolicy.ToStylizeFilterName(VideoStylizeEffect.GradfunDeband));
+        Assert.Equal("motionblur", VideoPipelinePolicy.ToStylizeFilterName(VideoStylizeEffect.MotionBlur));
+        Assert.Equal("grain", VideoPipelinePolicy.ToStylizeFilterName(VideoStylizeEffect.FilmGrain));
+        Assert.Equal("ripple", VideoPipelinePolicy.ToStylizeFilterName(VideoStylizeEffect.Ripple));
+        Assert.Equal("psychedelic", VideoPipelinePolicy.ToStylizeFilterName(VideoStylizeEffect.Psychedelic));
+    }
 }
 

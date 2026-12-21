@@ -20,6 +20,8 @@ Write-Host "Publishing FrogPlayer.App to $targetDir..."
 dotnet publish $appProject -c $Configuration -r $Runtime --self-contained false -p:PublishReadyToRun=true -o $targetDir
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+& (Join-Path $PSScriptRoot "verify-vlc-runtime.ps1") -PublishDirectory $targetDir -Runtime $Runtime
+
 $licenseSrc = Join-Path $repoRoot "docs/THIRD-PARTY-LICENSES.md"
 Copy-Item $licenseSrc -Destination (Join-Path $targetDir "THIRD-PARTY-LICENSES.md") -Force
 

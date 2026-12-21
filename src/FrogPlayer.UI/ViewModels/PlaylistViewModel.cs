@@ -34,7 +34,17 @@ public sealed partial class PlaylistViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private bool _isDrawerOpen;
 
+    [ObservableProperty]
+    private string _searchQuery = string.Empty;
+
+    [ObservableProperty]
+    private string _queueSummaryText = "0 items";
+
+    [ObservableProperty]
+    private bool _isQueueEmpty = true;
+
     public ObservableCollection<MediaItem> Queue { get; } = [];
+    public ObservableCollection<MediaItem> FilteredQueue { get; } = [];
 
     public PlaylistViewModel(
         IMediaPlaybackEngine engine,
@@ -52,7 +62,49 @@ public sealed partial class PlaylistViewModel : ObservableObject, IDisposable
         _eventBus = eventBus;
         _dispatcher = dispatcher;
         _stateSub = eventBus.Subscribe<PlaybackStateChangedEvent>(OnPlaybackStateChanged);
-        Queue.CollectionChanged += (_, _) => HasMultipleItems = Queue.Count > 1;
+        Queue.CollectionChanged += (_, _) =>
+        {
+            HasMultipleItems = Queue.Count > 1;
+            IsQueueEmpty = Queue.Count == 0;
+            RebuildFilteredQueue();
+            UpdateQueueSummary();
+        };
+    }
+
+    partial void OnSearchQueryChanged(string value) => RebuildFilteredQueue();
+
+    private void RebuildFilteredQueue()
+    {
+        var query = SearchQuery?.Trim() ?? string.Empty;
+        FilteredQueue.Clear();
+        foreach (var item in Queue)
+        {
+            if (query.Length == 0 ||
+                item.DisplayName.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                item.SourceUri.Contains(query, StringComparison.OrdinalIgnoreCase))
+            {
+                FilteredQueue.Add(item);
+            }
+        }
+    }
+
+    private void UpdateQueueSummary()
+    {
+        if (Queue.Count == 0)
+        {
+            QueueSummaryText = "0 items";
+            return;
+        }
+
+        var countLabel = Queue.Count == 1 ? "1 item" : $"{Queue.Count} items";
+        var totalTicks = Queue.Where(static x => x.Duration > TimeSpan.Zero).Sum(static x => x.Duration.Ticks);
+        if (totalTicks > 0)
+        {
+            QueueSummaryText = $"{countLabel} · {TimecodeFormatter.Format(TimeSpan.FromTicks(totalTicks))}";
+            return;
+        }
+
+        QueueSummaryText = countLabel;
     }
 
     public async Task AddPathsAsync(IEnumerable<string> paths, bool autoPlayFirst = true, CancellationToken cancellationToken = default)
@@ -310,6 +362,76 @@ public sealed partial class PlaylistViewModel : ObservableObject, IDisposable
             _ => RepeatMode.None,
         };
         _queueManager.RepeatMode = RepeatMode;
+    }
+
+    [RelayCommand]
+    private void ClearSearch() => SearchQuery = string.Empty;
+
+    [RelayCommand]
+    private void MoveItemUp(MediaItem? item)
+    {
+        if (item is null)
+        {
+            return;
+        }
+
+        _dispatcher.Invoke(() =>
+        {
+            var idx = Queue.IndexOf(item);
+            if (idx > 0)
+            {
+                Queue.Move(idx, idx - 1);
+            }
+        });
+        SyncQueueManagerPreservingCurrent();
+    }
+
+    [RelayCommand]
+    private void MoveItemDown(MediaItem? item)
+    {
+        if (item is null)
+        {
+            return;
+        }
+
+        _dispatcher.Invoke(() =>
+        {
+            var idx = Queue.IndexOf(item);
+            if (idx >= 0 && idx < Queue.Count - 1)
+            {
+                Queue.Move(idx, idx + 1);
+            }
+        });
+        SyncQueueManagerPreservingCurrent();
+    }
+
+    [RelayCommand]
+    private void SortByName()
+    {
+        if (Queue.Count <= 1)
+        {
+            return;
+        }
+
+        _dispatcher.Invoke(() =>
+        {
+            var sorted = Queue.OrderBy(static x => x.DisplayName, StringComparer.OrdinalIgnoreCase).ToArray();
+            Queue.Clear();
+            foreach (var entry in sorted)
+            {
+                Queue.Add(entry);
+            }
+        });
+        SyncQueueManagerPreservingCurrent();
+    }
+
+    private void SyncQueueManagerPreservingCurrent()
+    {
+        _queueManager.Load(Queue.ToArray(), IsShuffleEnabled);
+        if (CurrentItem is not null)
+        {
+            _queueManager.SelectItem(CurrentItem);
+        }
     }
 
     [RelayCommand]

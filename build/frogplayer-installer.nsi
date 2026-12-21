@@ -208,6 +208,15 @@ Function ParseCommandLineOverrides
   StrCpy $HasCliProfileOverride "0"
   ${GetParameters} $9
 
+  StrCpy $R8 "0"
+  ClearErrors
+  ${GetOptions} "$9" "/RESTART=" $0
+  ${IfNot} ${Errors}
+    ${If} $0 == "1"
+      StrCpy $R8 "1"
+    ${EndIf}
+  ${EndIf}
+
   ClearErrors
   ${GetOptions} "$9" "/THEME=" $0
   ${IfNot} ${Errors}
@@ -799,6 +808,14 @@ LangString DESC_SecAssocPlaylist ${LANG_HINDI} "Playlist formats register karein
   !insertmacro MUI_DESCRIPTION_TEXT ${SecAssocAudio} $(DESC_SecAssocAudio)
   !insertmacro MUI_DESCRIPTION_TEXT ${SecAssocPlaylist} $(DESC_SecAssocPlaylist)
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
+
+Section "-Automatic Update Restart"
+  ${If} ${Silent}
+    ${If} $R8 == "1"
+      Exec '"$WINDIR\explorer.exe" "$INSTDIR\${PRODUCT_EXE}"'
+    ${EndIf}
+  ${EndIf}
+SectionEnd
 
 ; ---------------------------------------------------------------------------
 ; Uninstaller

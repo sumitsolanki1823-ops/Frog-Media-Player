@@ -134,6 +134,85 @@ public sealed class TransportViewModelTests : IDisposable
         Assert.False(vm.Transport.IsStatusError);
     }
 
+    [Fact]
+    public async Task PlaylistViewModel_SearchReorderSortAndSummaryWorkCorrectly()
+    {
+        Directory.CreateDirectory(_tempDir);
+        var charlie = Path.Combine(_tempDir, "charlie.mp4");
+        var alpha = Path.Combine(_tempDir, "alpha.mp4");
+        var bravo = Path.Combine(_tempDir, "bravo.mp4");
+        await File.WriteAllBytesAsync(charlie, [0x01]);
+        await File.WriteAllBytesAsync(alpha, [0x02]);
+        await File.WriteAllBytesAsync(bravo, [0x03]);
+
+        var services = new ServiceCollection()
+            .AddFrogPlayerServices(Path.Combine(_tempDir, "settings.json"), Path.Combine(_tempDir, "library.db"), useNativeLibVlc: false)
+            .BuildServiceProvider();
+
+        using var vm = services.GetRequiredService<MainPlayerViewModel>();
+        await vm.Playlist.AddPathsAsync([charlie, alpha, bravo], autoPlayFirst: true);
+
+        Assert.Equal("3 items", vm.Playlist.QueueSummaryText);
+        Assert.False(vm.Playlist.IsQueueEmpty);
+        Assert.Equal(3, vm.Playlist.FilteredQueue.Count);
+
+        vm.Playlist.SearchQuery = "alp";
+        Assert.Single(vm.Playlist.FilteredQueue);
+        Assert.Equal("alpha", vm.Playlist.FilteredQueue[0].DisplayName);
+
+        vm.Playlist.ClearSearchCommand.Execute(null);
+        Assert.Equal(3, vm.Playlist.FilteredQueue.Count);
+
+        vm.Playlist.MoveItemDownCommand.Execute(vm.Playlist.Queue[0]);
+        Assert.Equal("charlie", vm.Playlist.Queue[1].DisplayName);
+
+        vm.Playlist.MoveItemUpCommand.Execute(vm.Playlist.Queue[2]);
+        Assert.Equal("bravo", vm.Playlist.Queue[1].DisplayName);
+
+        vm.Playlist.SortByNameCommand.Execute(null);
+        Assert.Equal(["alpha", "bravo", "charlie"], vm.Playlist.Queue.Select(static x => x.DisplayName).ToArray());
+    }
+
+    [Fact]
+    public async Task MainPlayerViewModel_SleepTimerAndMiniModeOperateCleanly()
+    {
+        var services = new ServiceCollection()
+            .AddFrogPlayerServices(Path.Combine(_tempDir, "settings.json"), Path.Combine(_tempDir, "library.db"), useNativeLibVlc: false)
+            .BuildServiceProvider();
+
+        using var vm = services.GetRequiredService<MainPlayerViewModel>();
+        var engine = services.GetRequiredService<IMediaPlaybackEngine>();
+        var bus = services.GetRequiredService<FrogPlayer.Core.Events.IMediaEventBus>();
+        var item = MediaItem.FromPath(@"C:\Media\movie.mp4", MediaType.Video, TimeSpan.FromMinutes(2));
+
+        Assert.False(vm.IsMiniMode);
+        vm.ToggleMiniModeCommand.Execute(null);
+        Assert.True(vm.IsMiniMode);
+        vm.ToggleMiniModeCommand.Execute(null);
+        Assert.False(vm.IsMiniMode);
+
+        vm.StartSleepTimer(TimeSpan.FromMinutes(15));
+        Assert.True(vm.IsSleepTimerActive);
+        Assert.False(vm.IsSleepOnTrackEnd);
+        Assert.StartsWith("Sleep ", vm.SleepTimerLabel, StringComparison.Ordinal);
+
+        vm.CancelSleepTimerCommand.Execute(null);
+        Assert.False(vm.IsSleepTimerActive);
+        Assert.Equal(string.Empty, vm.SleepTimerLabel);
+
+        await engine.OpenAsync(item);
+        vm.SetSleepTimerAction(SleepTimerAction.Pause);
+        vm.StartSleepAfterCurrentTrack();
+        Assert.True(vm.IsSleepTimerActive);
+        Assert.True(vm.IsSleepOnTrackEnd);
+
+        bus.Publish(new PlaybackStateChangedEvent(PlaybackState.Playing, PlaybackState.Completed, item));
+        await Task.Delay(50);
+
+        Assert.False(vm.IsSleepTimerActive);
+        Assert.False(vm.IsSleepOnTrackEnd);
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_tempDir))

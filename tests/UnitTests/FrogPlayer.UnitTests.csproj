@@ -20,5 +20,6 @@
     <ProjectReference Include="..\..\src\FrogPlayer.Playlists\FrogPlayer.Playlists.csproj" />
     <ProjectReference Include="..\..\src\FrogPlayer.Streaming\FrogPlayer.Streaming.csproj" />
     <ProjectReference Include="..\..\src\FrogPlayer.Input\FrogPlayer.Input.csproj" />
+    <ProjectReference Include="..\..\src\FrogPlayer.Infrastructure\FrogPlayer.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

@@ -83,6 +83,11 @@ public enum VideoStylizeEffect
     Wave = 6,
     EdgeDetection = 7,
     AntiFlicker = 8,
+    GradfunDeband = 9,
+    MotionBlur = 10,
+    FilmGrain = 11,
+    Ripple = 12,
+    Psychedelic = 13,
 }
 
 public sealed record Viewpoint360Options(
@@ -267,6 +272,11 @@ public sealed class VideoPipelinePolicy : IVideoRenderer
         VideoStylizeEffect.Wave => "wave",
         VideoStylizeEffect.EdgeDetection => "edgedetection",
         VideoStylizeEffect.AntiFlicker => "antiflicker",
+        VideoStylizeEffect.GradfunDeband => "gradfun",
+        VideoStylizeEffect.MotionBlur => "motionblur",
+        VideoStylizeEffect.FilmGrain => "grain",
+        VideoStylizeEffect.Ripple => "ripple",
+        VideoStylizeEffect.Psychedelic => "psychedelic",
         _ => null,
     };
 }

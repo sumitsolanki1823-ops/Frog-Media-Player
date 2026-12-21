@@ -539,13 +539,30 @@ public sealed partial class LibVlcPlaybackEngine : IMediaPlaybackEngine, ILibVlc
 
     public IReadOnlyList<AudioTrackInfo> GetAudioTracks()
     {
-        if (Volatile.Read(ref _disposed) != 0 || _mediaPlayer.AudioTrackDescription is null)
+        var descriptions = _mediaPlayer.AudioTrackDescription;
+        if (Volatile.Read(ref _disposed) != 0 || descriptions is null)
         {
             return Array.Empty<AudioTrackInfo>();
         }
 
-        return _mediaPlayer.AudioTrackDescription
-            .Select(static t => new AudioTrackInfo(t.Id, "und", t.Name ?? $"Track {t.Id}", 2, 48000))
+        var mediaTracks = _currentNativeMedia?.Tracks?
+            .Where(static track => track.TrackType == TrackType.Audio)
+            .ToDictionary(static track => track.Id);
+
+        return descriptions
+            .Select(t =>
+            {
+                var mediaTrack = mediaTracks?.GetValueOrDefault(t.Id);
+                var audio = mediaTrack?.Data.Audio;
+                var language = mediaTrack?.Language;
+
+                return new AudioTrackInfo(
+                    t.Id,
+                    string.IsNullOrWhiteSpace(language) ? "und" : language,
+                    t.Name ?? $"Track {t.Id}",
+                    audio.HasValue ? checked((int)audio.Value.Channels) : 0,
+                    audio.HasValue ? checked((int)audio.Value.Rate) : 0);
+            })
             .ToArray();
     }
 

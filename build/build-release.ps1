@@ -69,6 +69,8 @@ Write-Host "2. Publishing self-contained $Runtime bundle to $portableDir..."
 dotnet publish $appProject -c $Configuration -r $Runtime --self-contained true --no-restore --disable-build-servers -m:1 -p:PublishReadyToRun=true "-p:Version=$appVersion" "-p:AssemblyVersion=$fileVersion" "-p:FileVersion=$fileVersion" "-p:Company=$publisher" "-p:Copyright=Copyright (c) $(Get-Date -Format yyyy) $publisher" -o $portableDir
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+& (Join-Path $PSScriptRoot "verify-vlc-runtime.ps1") -PublishDirectory $portableDir -Runtime $Runtime
+
 # Trim win-arm64 libvlc native payloads from win-x64 portable/installer bundle if NuGet copied both RIDs
 $arm64Vlc = Join-Path $portableDir "libvlc\win-arm64"
 if ($Runtime -eq "win-x64" -and (Test-Path $arm64Vlc)) {
@@ -113,6 +115,30 @@ finally {
 Write-Host "6. Signing and verifying the NSIS installer..."
 Invoke-ReleaseSigning -TargetPath $installerExe
 
+$installerHash = (Get-FileHash $installerExe -Algorithm SHA256).Hash.ToLowerInvariant()
+$installerSize = (Get-Item $installerExe).Length
+$updateManifest = [ordered]@{
+    appId = "com.frogplayer.desktop"
+    product = "Frog Player"
+    channel = "stable"
+    latestVersion = $appVersion
+    minimumSupportedVersion = "0.1.0"
+    releaseDate = (Get-Date -Format "yyyy-MM-dd")
+    mandatory = $false
+    releaseNotes = @(
+        "Improved media compatibility and playback reliability."
+        "Verified required LibVLC codecs, demuxers, and audio outputs in the release build."
+    )
+    downloadUrl = "https://github.com/sumitsolanki1823-ops/Frog-Media-Player/releases/download/v$appVersion/setup-frogplayer-win64.exe"
+    sha256 = $installerHash
+    fileSize = $installerSize
+    expectedPublisher = $publisher
+    releasePageUrl = "https://github.com/sumitsolanki1823-ops/Frog-Media-Player/releases/tag/v$appVersion"
+}
+$updateManifestPath = Join-Path $repoRoot "artifacts\update.json"
+$updateManifestJson = ConvertTo-Json -InputObject $updateManifest -Depth 4
+[System.IO.File]::WriteAllText($updateManifestPath, $updateManifestJson, [System.Text.UTF8Encoding]::new($false))
+
 $releaseChecksumFile = Join-Path $repoRoot "artifacts\SHA256SUMS.txt"
 @(
     "$((Get-FileHash $portableZip -Algorithm SHA256).Hash.ToLowerInvariant())  portable/$(Split-Path -Leaf $portableZip)"
@@ -122,4 +148,5 @@ $releaseChecksumFile = Join-Path $repoRoot "artifacts\SHA256SUMS.txt"
 Write-Host "Portable folder : $portableDir"
 Write-Host "Portable archive: $portableZip"
 Write-Host "NSIS installer  : $installerExe"
+Write-Host "Update manifest : $updateManifestPath"
 Write-Host "Release checksums: $releaseChecksumFile"

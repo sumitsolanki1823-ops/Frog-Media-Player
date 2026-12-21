@@ -1,9 +1,12 @@
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Shell;
 using System.Windows.Threading;
 using FrogPlayer.App.Dialogs;
 using FrogPlayer.App.Interop;
@@ -41,6 +44,23 @@ public partial class MainWindow : Window
     private PreferencesDialog? _preferencesDialog;
     private LibraryDialog? _libraryDialog;
     private MessagesDialog? _messagesDialog;
+    private ShortcutsDialog? _shortcutsDialog;
+    private AboutDialog? _aboutDialog;
+    public Func<Task>? CheckForUpdatesCallback { get; set; }
+
+    private bool _lastTaskbarPlaying;
+    private bool _lastTaskbarMuted;
+    private bool _taskbarIconsInitialized;
+    private static readonly DrawingImage ThumbPlayIcon = BuildThumbIcon("#60A5FA", "M 4,2 L 14,8 L 4,14 Z", withPen: false);
+    private static readonly DrawingImage ThumbPauseIcon = BuildThumbIcon("#60A5FA", "M 3,2 H 6.5 V 14 H 3 Z M 9.5,2 H 13 V 14 H 9.5 Z", withPen: false);
+    private static readonly DrawingImage ThumbUnmutedIcon = BuildThumbIcon("#CBD5E1", "M 2,5.5 H 5.5 L 10,2 V 14 L 5.5,10.5 H 2 Z M 11.5,4.5 L 14,8 L 11.5,11.5 L 11.5,9.5 L 12.6,8 L 11.5,6.5 Z", withPen: false);
+    private static readonly DrawingImage ThumbMutedIcon = BuildThumbIcon("#F87171", "M 2,5.5 H 5.5 L 10,2 V 14 L 5.5,10.5 H 2 Z M 11.5,5 L 14.5,11 M 14.5,5 L 11.5,11", withPen: true);
+
+    private Rect _restoreMiniBounds;
+    private double _restoreMinWidth;
+    private double _restoreMinHeight;
+    private bool _restoreMiniTopmost;
+    private WindowState _restoreMiniWindowState = WindowState.Normal;
 
     public MainWindow(
         MainPlayerViewModel viewModel,
@@ -64,6 +84,7 @@ public partial class MainWindow : Window
         _fullscreenIdleTimer.Tick += FullscreenIdleTimer_Tick;
         _viewModel.Transport.PropertyChanged += Transport_PropertyChanged;
         _viewModel.Settings.PropertyChanged += Settings_PropertyChanged;
+        _viewModel.PropertyChanged += ViewModel_PropertyChanged;
         _viewModel.CloseRequested += ViewModel_CloseRequested;
     }
 
@@ -72,6 +93,7 @@ public partial class MainWindow : Window
         ClampToWorkArea();
         VideoSurface.MediaPlayer = _playerProvider.NativeMediaPlayer;
         ApplyWindowThemeBackdrop(this);
+        UpdateTaskbarProgress();
     }
 
     private void ApplyWindowThemeBackdrop(Window win) =>
@@ -103,6 +125,7 @@ public partial class MainWindow : Window
         Mouse.OverrideCursor = null;
         _viewModel.Transport.PropertyChanged -= Transport_PropertyChanged;
         _viewModel.Settings.PropertyChanged -= Settings_PropertyChanged;
+        _viewModel.PropertyChanged -= ViewModel_PropertyChanged;
         _viewModel.CloseRequested -= ViewModel_CloseRequested;
         WindowsSystemInterop.SetPlaybackSleepPrevention(false);
         VideoSurface.MediaPlayer = null;
@@ -122,6 +145,57 @@ public partial class MainWindow : Window
         }
     }
 
+    private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainPlayerViewModel.IsMiniMode))
+        {
+            ApplyMiniMode(_viewModel.IsMiniMode);
+        }
+    }
+
+    private void ApplyMiniMode(bool enable)
+    {
+        if (enable)
+        {
+            if (_viewModel.Transport.IsFullscreen)
+            {
+                _viewModel.Transport.ToggleFullscreenCommand.Execute(null);
+            }
+
+            _restoreMiniWindowState = WindowState;
+            _restoreMiniBounds = new Rect(Left, Top, Width, Height);
+            _restoreMinWidth = MinWidth;
+            _restoreMinHeight = MinHeight;
+            _restoreMiniTopmost = Topmost;
+
+            WindowState = WindowState.Normal;
+            MinWidth = 360;
+            MinHeight = 230;
+            Width = 440;
+            Height = 275;
+            var work = SystemParameters.WorkArea;
+            Left = work.Right - Width - 20;
+            Top = work.Bottom - Height - 20;
+            Topmost = true;
+            _viewModel.ShowOsd("Compact Mini Mode (Ctrl+Shift+M to exit)");
+        }
+        else
+        {
+            Topmost = _restoreMiniTopmost;
+            MinWidth = _restoreMinWidth > 0 ? _restoreMinWidth : 720;
+            MinHeight = _restoreMinHeight > 0 ? _restoreMinHeight : 480;
+            if (_restoreMiniBounds.Width > 0 && _restoreMiniBounds.Height > 0)
+            {
+                Left = _restoreMiniBounds.Left;
+                Top = _restoreMiniBounds.Top;
+                Width = _restoreMiniBounds.Width;
+                Height = _restoreMiniBounds.Height;
+            }
+
+            WindowState = _restoreMiniWindowState;
+        }
+    }
+
     private void Transport_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(TransportViewModel.IsFullscreen))
@@ -132,12 +206,107 @@ public partial class MainWindow : Window
         {
             var isPlaying = _viewModel.Transport.PlaybackState == PlaybackState.Playing;
             WindowsSystemInterop.SetPlaybackSleepPrevention(isPlaying);
+            UpdateTaskbarProgress();
             if (_viewModel.Transport.PlaybackState is PlaybackState.Stopped or PlaybackState.Error)
             {
                 FullscreenPillTransform.X = 0;
                 FullscreenPillTransform.Y = 0;
                 _viewModel.IsFullscreenControlsVisible = false;
             }
+        }
+        else if (e.PropertyName is nameof(TransportViewModel.PositionSeconds)
+                 or nameof(TransportViewModel.DurationSeconds)
+                 or nameof(TransportViewModel.IsMuted))
+        {
+            UpdateTaskbarProgress();
+        }
+    }
+
+    private void UpdateTaskbarProgress()
+    {
+        if (AppTaskbarItem is null)
+        {
+            return;
+        }
+
+        var state = _viewModel.Transport.PlaybackState;
+        AppTaskbarItem.ProgressState = state switch
+        {
+            PlaybackState.Playing => TaskbarItemProgressState.Normal,
+            PlaybackState.Paused => TaskbarItemProgressState.Paused,
+            PlaybackState.Opening or PlaybackState.Buffering => TaskbarItemProgressState.Indeterminate,
+            PlaybackState.Error => TaskbarItemProgressState.Error,
+            _ => TaskbarItemProgressState.None,
+        };
+
+        var duration = _viewModel.Transport.DurationSeconds;
+        var position = _viewModel.Transport.PositionSeconds;
+        AppTaskbarItem.ProgressValue = duration > 0
+            ? Math.Clamp(position / duration, 0.0, 1.0)
+            : 0.0;
+
+        var isPlaying = state == PlaybackState.Playing;
+        var isMuted = _viewModel.Transport.IsMuted;
+        if (!_taskbarIconsInitialized || isPlaying != _lastTaskbarPlaying)
+        {
+            _lastTaskbarPlaying = isPlaying;
+            ThumbPlayPauseButton.Description = isPlaying ? "Pause" : "Play";
+            ThumbPlayPauseButton.ImageSource = isPlaying ? ThumbPauseIcon : ThumbPlayIcon;
+        }
+
+        if (!_taskbarIconsInitialized || isMuted != _lastTaskbarMuted)
+        {
+            _lastTaskbarMuted = isMuted;
+            ThumbMuteButton.Description = isMuted ? "Unmute" : "Mute";
+            ThumbMuteButton.ImageSource = isMuted ? ThumbMutedIcon : ThumbUnmutedIcon;
+        }
+
+        _taskbarIconsInitialized = true;
+    }
+
+    private static DrawingImage BuildThumbIcon(string brushHex, string geometryData, bool withPen)
+    {
+        var group = new DrawingGroup();
+        group.Children.Add(new GeometryDrawing(Brushes.Transparent, null, Geometry.Parse("M 0,0 L 16,0 L 16,16 L 0,16 Z")));
+        var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(brushHex));
+        var pen = withPen ? new Pen(brush, 1.4) : null;
+        group.Children.Add(new GeometryDrawing(brush, pen, Geometry.Parse(geometryData)));
+        var img = new DrawingImage(group);
+        img.Freeze();
+        return img;
+    }
+
+    private async void ThumbPlayPauseButton_Click(object? sender, EventArgs e)
+    {
+        if (_viewModel.Transport.PlayPauseCommand.CanExecute(null))
+        {
+            await _viewModel.Transport.PlayPauseCommand.ExecuteAsync(null);
+        }
+    }
+
+    private async void ThumbPrevButton_Click(object? sender, EventArgs e) =>
+        await _viewModel.Playlist.PreviousCommand.ExecuteAsync(null);
+
+    private async void ThumbNextButton_Click(object? sender, EventArgs e) =>
+        await _viewModel.Playlist.NextCommand.ExecuteAsync(null);
+
+    private void ThumbMuteButton_Click(object? sender, EventArgs e) =>
+        _viewModel.Transport.ToggleMuteCommand.Execute(null);
+
+    private void SleepTimerPreset_Click(object sender, RoutedEventArgs e)
+    {
+        var minutes = ParseTagIndex(sender, 30);
+        _viewModel.StartSleepTimer(TimeSpan.FromMinutes(minutes));
+    }
+
+    private void SleepTimerEndOfTrack_Click(object sender, RoutedEventArgs e) =>
+        _viewModel.StartSleepAfterCurrentTrack();
+
+    private void SleepTimerAction_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string raw } && Enum.TryParse<SleepTimerAction>(raw, out var action))
+        {
+            _viewModel.SetSleepTimerAction(action);
         }
     }
 
@@ -452,56 +621,10 @@ public partial class MainWindow : Window
     private void ExitMenuItem_Click(object sender, RoutedEventArgs e) => Close();
 
     private void ShortcutsMenuItem_Click(object sender, RoutedEventArgs e) =>
-        MessageBox.Show(
-            this,
-            "Ctrl+O       : Open File(s)\n" +
-            "Ctrl+Shift+O : Open Multiple Files (Dialog)\n" +
-            "Ctrl+F       : Open Folder\n" +
-            "Ctrl+D       : Open Disc (DVD / Audio CD / Blu-ray)\n" +
-            "Ctrl+N       : Open Network Stream (Popup)\n" +
-            "Ctrl+C       : Open Capture / Record Device (Popup)\n" +
-            "Ctrl+V       : Open Location from Clipboard\n" +
-            "Ctrl+Y       : Save Playlist (.m3u8/.pls/.xspf)\n" +
-            "Ctrl+R       : Convert / Save Wizard (Popup)\n" +
-            "Ctrl+I / J   : Media & Codec Information (Popup)\n" +
-            "Ctrl+E       : Adjustments & Effects (Popup)\n" +
-            "Ctrl+M       : Messages (Engine Logs Popup)\n" +
-            "Ctrl+P       : Simple Preferences (Popup)\n" +
-            "Ctrl+L       : Toggle Playlist Drawer\n" +
-            "Ctrl+B       : Create Bookmark\n" +
-            "Ctrl+T       : Jump to Specific Time\n" +
-            "Ctrl+H       : Minimal Interface\n" +
-            "Space        : Play / Pause\n" +
-            "S / P / N    : Stop / Previous / Next\n" +
-            "E            : Next Frame Step\n" +
-            "Left / Right : Seek -5s / +5s (Alt: 10s)\n" +
-            "[ / ] / =    : Slower / Faster / Normal 1.0x\n" +
-            "Up / Down    : Volume +5% / -5% (or Mouse Wheel)\n" +
-            "M            : Mute / Unmute\n" +
-            "F / F11 / 2x : Fullscreen Toggle (Esc exits Fullscreen)\n" +
-            "A / C / Z / D: Cycle Aspect Ratio / Crop / Zoom / Deinterlace\n" +
-            "B / V / Sh+V : Cycle Audio Track / Sub Track / Toggle Subtitles\n" +
-            "L / R / T    : Loop Mode / Shuffle / Show Time OSD\n" +
-            "Sh+P / Sh+N  : Previous / Next Chapter (Shift+A: Audio Device)\n" +
-            "Sh/Ctrl+Arr  : Short (±3s) / Medium (±60s) Jump\n" +
-            "Shift+S      : Take Video Snapshot\n" +
-            "Shift+R      : Record Active Stream / Desktop\n" +
-            "G / H        : Subtitle Delay -50ms / +50ms\n" +
-            "J / K        : Audio Delay -50ms / +50ms",
-            "Frog Player — Keyboard Shortcuts",
-            MessageBoxButton.OK,
-            MessageBoxImage.Information);
+        ShowOrActivatePopup(() => _shortcutsDialog, w => _shortcutsDialog = w, () => new ShortcutsDialog());
 
     private void AboutMenuItem_Click(object sender, RoutedEventArgs e) =>
-        MessageBox.Show(
-            this,
-            "Frog Player v0.1.0\n\n" +
-            "Windows 64-bit VLC-Compatible Media Player\n" +
-            "Playback Engine: LibVLCSharp 3.10.2 / LibVLC 3.0.24 (D3D11VA + WASAPI + mDNS Cast)\n" +
-            "Transcoding, Probing & Screen Capture: FFmpeg / FFprobe",
-            "About Frog Player",
-            MessageBoxButton.OK,
-            MessageBoxImage.Information);
+        ShowOrActivatePopup(() => _aboutDialog, w => _aboutDialog = w, () => new AboutDialog(CheckForUpdatesCallback, _viewModel.Settings));
 
     private void MessagesMenuItem_Click(object sender, RoutedEventArgs e) =>
         ShowOrActivatePopup(() => _messagesDialog, w => _messagesDialog = w, () => new MessagesDialog(_viewModel));
@@ -879,6 +1002,54 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void PlaySelectedPlaylistItem_Click(object sender, RoutedEventArgs e)
+    {
+        if (PlaylistListBox.SelectedItem is MediaItem item)
+        {
+            await _viewModel.Playlist.PlayItemCommand.ExecuteAsync(item);
+        }
+    }
+
+    private void MovePlaylistItemUp_Click(object sender, RoutedEventArgs e)
+    {
+        if (PlaylistListBox.SelectedItem is MediaItem item)
+        {
+            _viewModel.Playlist.MoveItemUpCommand.Execute(item);
+            PlaylistListBox.SelectedItem = item;
+        }
+    }
+
+    private void MovePlaylistItemDown_Click(object sender, RoutedEventArgs e)
+    {
+        if (PlaylistListBox.SelectedItem is MediaItem item)
+        {
+            _viewModel.Playlist.MoveItemDownCommand.Execute(item);
+            PlaylistListBox.SelectedItem = item;
+        }
+    }
+
+    private void OpenPlaylistItemFolder_Click(object sender, RoutedEventArgs e)
+    {
+        if (PlaylistListBox.SelectedItem is not MediaItem item || !File.Exists(item.SourceUri))
+        {
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = "explorer.exe",
+                Arguments = $"/select,\"{item.SourceUri}\"",
+                UseShellExecute = true,
+            });
+        }
+        catch (Exception)
+        {
+            // Explorer launch failed; ignore gracefully.
+        }
+    }
+
     private async Task OpenMediaWithDialogAsync()
     {
         var dialog = new OpenFileDialog
@@ -1082,6 +1253,53 @@ public partial class MainWindow : Window
             var dlg = ShowOrActivatePopup(() => _openMediaDialog, w => _openMediaDialog = w, () => new OpenMediaDialog(_viewModel, 0));
             dlg.SelectTab(0);
             return;
+        }
+
+        if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.M)
+        {
+            e.Handled = true;
+            _viewModel.ToggleMiniModeCommand.Execute(null);
+            return;
+        }
+
+        switch (e.Key)
+        {
+            case Key.MediaPlayPause:
+                e.Handled = true;
+                if (_viewModel.Transport.PlayPauseCommand.CanExecute(null))
+                {
+                    await _viewModel.Transport.PlayPauseCommand.ExecuteAsync(null);
+                }
+
+                return;
+            case Key.MediaStop:
+                e.Handled = true;
+                if (_viewModel.Transport.StopCommand.CanExecute(null))
+                {
+                    await _viewModel.Transport.StopCommand.ExecuteAsync(null);
+                }
+
+                return;
+            case Key.MediaNextTrack:
+                e.Handled = true;
+                await _viewModel.Playlist.NextCommand.ExecuteAsync(null);
+                return;
+            case Key.MediaPreviousTrack:
+                e.Handled = true;
+                await _viewModel.Playlist.PreviousCommand.ExecuteAsync(null);
+                return;
+            case Key.VolumeMute:
+                e.Handled = true;
+                _viewModel.Transport.ToggleMuteCommand.Execute(null);
+                return;
+            case Key.VolumeUp:
+                e.Handled = true;
+                _viewModel.Transport.AdjustVolumeCommand.Execute(0.05);
+                return;
+            case Key.VolumeDown:
+                e.Handled = true;
+                _viewModel.Transport.AdjustVolumeCommand.Execute(-0.05);
+                return;
         }
 
         if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Alt))

@@ -11,6 +11,13 @@ using FrogPlayer.Streaming;
 
 namespace FrogPlayer.UI.ViewModels;
 
+public enum SleepTimerAction
+{
+    Pause,
+    Stop,
+    Exit,
+}
+
 public sealed record WatchHistoryEntryView(
     string SourceUri,
     string DisplayName,
@@ -30,6 +37,8 @@ public sealed partial class MainPlayerViewModel : ObservableObject, IDisposable
     private TimeSpan _lastActivePosition = TimeSpan.Zero;
     private TimeSpan _lastActiveDuration = TimeSpan.Zero;
     private CancellationTokenSource? _osdCts;
+    private CancellationTokenSource? _sleepTimerCts;
+    private DateTime _sleepTimerEndUtc;
     private bool _pausedByMinimize;
     private int _disposed;
 
@@ -67,6 +76,21 @@ public sealed partial class MainPlayerViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     private bool _isFullscreenControlsVisible;
+
+    [ObservableProperty]
+    private bool _isMiniMode;
+
+    [ObservableProperty]
+    private SleepTimerAction _sleepTimerAction = SleepTimerAction.Pause;
+
+    [ObservableProperty]
+    private bool _isSleepTimerActive;
+
+    [ObservableProperty]
+    private bool _isSleepOnTrackEnd;
+
+    [ObservableProperty]
+    private string _sleepTimerLabel = string.Empty;
 
     public MainPlayerViewModel(
         TransportViewModel transport,
@@ -194,10 +218,149 @@ public sealed partial class MainPlayerViewModel : ObservableObject, IDisposable
     private void ToggleMinimalInterface() => IsMinimalInterface = !IsMinimalInterface;
 
     [RelayCommand]
+    private void ToggleMiniMode() => IsMiniMode = !IsMiniMode;
+
+    [RelayCommand]
     private void ToggleAdvancedControls() => ShowAdvancedControls = !ShowAdvancedControls;
 
     [RelayCommand]
     private void ToggleStatusBar() => ShowStatusBar = !ShowStatusBar;
+
+    public void SetSleepTimerAction(SleepTimerAction action)
+    {
+        SleepTimerAction = action;
+        ShowOsd($"Sleep Timer Action: {action}");
+    }
+
+    public void StartSleepTimer(TimeSpan duration)
+    {
+        if (duration <= TimeSpan.Zero)
+        {
+            CancelSleepTimer();
+            return;
+        }
+
+        CancelSleepTimerCore(notify: false);
+        _sleepTimerEndUtc = DateTime.UtcNow.Add(duration);
+        var cts = new CancellationTokenSource();
+        _sleepTimerCts = cts;
+
+        SetUiProperty(() =>
+        {
+            IsSleepOnTrackEnd = false;
+            IsSleepTimerActive = true;
+            SleepTimerLabel = FormatSleepLabel(duration);
+        });
+        ShowOsd($"Sleep Timer: {duration.TotalMinutes:0} min ({SleepTimerAction})");
+
+        _ = RunSleepTimerCountdownAsync(cts.Token);
+    }
+
+    public void StartSleepAfterCurrentTrack()
+    {
+        CancelSleepTimerCore(notify: false);
+        SetUiProperty(() =>
+        {
+            IsSleepOnTrackEnd = true;
+            IsSleepTimerActive = true;
+            SleepTimerLabel = "Sleep: End of Track";
+        });
+        ShowOsd($"Sleep Timer: After current track ({SleepTimerAction})");
+    }
+
+    [RelayCommand]
+    public void CancelSleepTimer() => CancelSleepTimerCore(notify: true);
+
+    private void CancelSleepTimerCore(bool notify)
+    {
+        _sleepTimerCts?.Cancel();
+        _sleepTimerCts?.Dispose();
+        _sleepTimerCts = null;
+        SetUiProperty(() =>
+        {
+            IsSleepOnTrackEnd = false;
+            IsSleepTimerActive = false;
+            SleepTimerLabel = string.Empty;
+        });
+        if (notify)
+        {
+            ShowOsd("Sleep Timer cancelled");
+        }
+    }
+
+    private async Task RunSleepTimerCountdownAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            while (!cancellationToken.IsCancellationRequested)
+            {
+                var remaining = _sleepTimerEndUtc - DateTime.UtcNow;
+                if (remaining <= TimeSpan.Zero)
+                {
+                    await ExecuteSleepActionAsync().ConfigureAwait(false);
+                    return;
+                }
+
+                var label = FormatSleepLabel(remaining);
+                SetUiProperty(() => SleepTimerLabel = label);
+                var delay = remaining > TimeSpan.FromSeconds(1) ? TimeSpan.FromSeconds(1) : remaining;
+                await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Cancelled cleanly by user or shutdown.
+        }
+    }
+
+    private async Task ExecuteSleepActionAsync()
+    {
+        var action = SleepTimerAction;
+        CancelSleepTimerCore(notify: false);
+
+        switch (action)
+        {
+            case SleepTimerAction.Pause:
+                if (_engine is not null)
+                {
+                    await _engine.PauseAsync().ConfigureAwait(false);
+                }
+
+                ShowOsd("Sleep Timer: Playback paused");
+                break;
+            case SleepTimerAction.Stop:
+                if (_engine is not null)
+                {
+                    await _engine.StopAsync().ConfigureAwait(false);
+                }
+
+                ShowOsd("Sleep Timer: Playback stopped");
+                break;
+            case SleepTimerAction.Exit:
+                SetUiProperty(() => CloseRequested?.Invoke(this, EventArgs.Empty));
+                break;
+        }
+    }
+
+    private static string FormatSleepLabel(TimeSpan remaining)
+    {
+        var clamped = remaining < TimeSpan.Zero ? TimeSpan.Zero : remaining;
+        return clamped.TotalHours >= 1
+            ? $"Sleep {clamped:h\\:mm\\:ss}"
+            : $"Sleep {clamped:mm\\:ss}";
+    }
+
+    private void SetUiProperty(Action update)
+    {
+        if (_dispatcher is not null)
+        {
+            _dispatcher.Invoke(update);
+        }
+        else
+        {
+            update();
+        }
+    }
 
     public async Task HandleWindowMinimizedStateAsync(bool isMinimized)
     {
@@ -372,6 +535,11 @@ public sealed partial class MainPlayerViewModel : ObservableObject, IDisposable
             _pendingResumeMediaId = null;
             _lastActivePosition = TimeSpan.Zero;
             _ = SaveWatchProgressSafeAsync(evt.Item.SourceUri, TimeSpan.Zero);
+            if (IsSleepTimerActive && IsSleepOnTrackEnd)
+            {
+                _ = ExecuteSleepActionAsync();
+            }
+
             return;
         }
 
@@ -711,6 +879,9 @@ public sealed partial class MainPlayerViewModel : ObservableObject, IDisposable
         _osdCts?.Cancel();
         _osdCts?.Dispose();
         _osdCts = null;
+        _sleepTimerCts?.Cancel();
+        _sleepTimerCts?.Dispose();
+        _sleepTimerCts = null;
         Settings.PropertyChanged -= OnSettingsPropertyChanged;
         Subtitles.PropertyChanged -= OnSubtitlesPropertyChanged;
         Transport.PropertyChanged -= OnTransportPropertyChanged;

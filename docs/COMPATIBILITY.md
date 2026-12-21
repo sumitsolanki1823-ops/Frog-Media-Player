@@ -33,13 +33,17 @@
 | Live SRT/VTT/ASS Overlay & Delay | **Verified (ViewModel + Parser)** | `SubtitleOverlayViewModel` + sidecar auto-detection + `G`/`H` (`±50ms`) delay |
 | FFT Spectrum Visualizer | **Planned** | Phase 2/3 audio tap + GPU canvas |
 
-## 4. Video Containers, Codecs & Hardware Acceleration
+## 4. Audio/Video Containers, Codecs & Hardware Acceleration
 | Capability | Status | Notes |
 |---|---|---|
+| Audio decode (MP3, AAC, ALAC, FLAC, Vorbis, Opus, WMA, AC-3, E-AC-3, DTS, APE, WavPack, TTA) | **Bundled (LibVLC)** | Windows runtime includes VLC's FFmpeg, FLAC, mpg123, Opus, Vorbis, and related decoder plugins; support can vary by profile and stream. |
+| Audio containers (WAV, AIFF, AU, CAF, VOC, Ogg, FLAC) | **Bundled (LibVLC)** | VLC demux plugins are included in the published runtime. |
+| Video containers (MP4/M4A, MKV, AVI, MOV, WebM, FLV, MPEG/TS/MTS/M2TS, VOB, WMV, 3GP) | **Bundled (LibVLC)** | Container support does not guarantee every codec combination; encrypted/DRM media is not supported. |
+| MIDI and tracker audio | **Bundled with limitation** | FluidSynth and tracker plugins are included; MIDI playback may require an available soundfont. |
 | Hardware Decode Policy (`Auto -> D3D11VA -> DXVA2 -> Software`) | **Verified (Policy)** | `VideoPipelinePolicy` fallback state transitions |
 | FFprobe JSON Telemetry (`width`, `height`, `fps`, HDR transfer) | **Verified (Parser)** | `FfprobeMetadataParser` (`smpte2084` / `arib-std-b67`) |
 | FFmpeg CLI `ArgumentList` & `-progress` Parser | **Verified (Builder/Parser)** | Zero-shell-injection argument builder + `out_time_us` progress |
-| H.264, HEVC, VP9, AV1 Native Decode (`LibVLC`) | **Planned** | Requires bundled `VideoLAN.LibVLC.Windows` native runtime |
+| H.264, HEVC, VP9, AV1 Native Decode (`LibVLC`) | **Bundled (LibVLC)** | Native codec plugins are included in the Windows publish output; not every bitstream/profile is guaranteed. |
 
 ## 5. Streaming Protocols & OS Targets
 | Target | Status | Notes |
