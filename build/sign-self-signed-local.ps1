@@ -1,5 +1,5 @@
 param(
-    [string]$Publisher = "FrogPlayer Studio",
+    [string]$Publisher = "solanki limited",
     [string]$TimestampUrl = "http://timestamp.digicert.com",
     [switch]$RecompileInstaller = $true
 )

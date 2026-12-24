@@ -111,6 +111,17 @@
                Margin="8,0,4,0"
                VerticalAlignment="Center"
                RenderOptions.BitmapScalingMode="HighQuality" />
+        <Button DockPanel.Dock="Right"
+                Content="{Binding Update.PendingUpdateBadgeText}"
+                Style="{DynamicResource AccentPlayButton}"
+                FontSize="11"
+                FontWeight="SemiBold"
+                Padding="10,2"
+                Margin="0,2,8,2"
+                VerticalAlignment="Center"
+                ToolTip="An update is available — click to open the update banner"
+                Visibility="{Binding Update.HasPendingUpdate, Converter={StaticResource BoolToVisibility}}"
+                Command="{Binding Update.ShowBannerCommand}" />
         <Menu DockPanel.Dock="Left" Style="{StaticResource ClassicMenuBar}">
           <MenuItem Header="_Media" SubmenuOpened="MediaMenu_SubmenuOpened">
             <MenuItem Header="Open _File..." InputGestureText="Ctrl+O" Click="OpenMediaButton_Click" />

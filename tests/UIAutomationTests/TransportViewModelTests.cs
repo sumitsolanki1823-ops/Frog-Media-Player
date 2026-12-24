@@ -235,6 +235,10 @@ public sealed class TransportViewModelTests : IDisposable
         Assert.True(vm.IsPaneVisible);
         Assert.True(vm.HasSecurityNotice);
         Assert.True(vm.CanDownload);
+        Assert.True(vm.HasPendingUpdate);
+        Assert.True(vm.IsHighlightedBanner);
+        Assert.Equal("UPDATE AVAILABLE", vm.BannerBadgeText);
+        Assert.Equal("⬆ Update 2.5.0", vm.PendingUpdateBadgeText);
         Assert.Equal("2.5.0", vm.LatestVersionText);
 
         vm.ToggleDetailsCommand.Execute(null);
@@ -243,12 +247,19 @@ public sealed class TransportViewModelTests : IDisposable
         vm.DismissCommand.Execute(null);
         Assert.False(vm.IsPaneVisible);
         Assert.False(vm.IsDetailsExpanded);
+        Assert.True(vm.HasPendingUpdate);
         Assert.Equal(FrogPlayer.Core.Abstractions.VlcUpdateStatus.Unchecked, vm.Status);
+
+        vm.ShowBannerCommand.Execute(null);
+        Assert.True(vm.IsPaneVisible);
+        Assert.Equal(FrogPlayer.Core.Abstractions.VlcUpdateStatus.NeedUpdate, vm.Status);
 
         fakeEngine.Release = new FrogPlayer.Core.Abstractions.VlcUpdateRelease(0, 1, 3, 0, "https://example.com/setup.exe", "Current build.");
         await vm.CheckForUpdatesAsync(explicitCheck: true);
         Assert.Equal(FrogPlayer.Core.Abstractions.VlcUpdateStatus.UpToDate, vm.Status);
         Assert.True(vm.IsPaneVisible);
+        Assert.False(vm.HasPendingUpdate);
+        Assert.False(vm.IsHighlightedBanner);
     }
 
     private sealed class StubVlcUpdateEngine(FrogPlayer.Core.Abstractions.VlcUpdateRelease release)

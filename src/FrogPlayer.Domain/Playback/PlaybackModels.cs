@@ -101,7 +101,7 @@ public sealed record AppSettings
     public IReadOnlyList<string> LibraryFolders { get; init; } = Array.Empty<string>();
     public IReadOnlyList<string> RecentMediaPaths { get; init; } = Array.Empty<string>();
     public bool EnableUpdateNotifications { get; init; } = true;
-    public int UpdateCheckIntervalDays { get; init; } = 7;
+    public int UpdateCheckIntervalDays { get; init; }
     public string UpdateStatusUrl { get; init; } =
         "https://raw.githubusercontent.com/sumitsolanki1823-ops/Frog-Media-Player/main/build/updates/status";
     public DateTimeOffset? LastUpdateCheckUtc { get; init; }

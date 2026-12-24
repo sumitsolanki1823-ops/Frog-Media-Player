@@ -29,6 +29,10 @@ public sealed partial class UpdateViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(CanInstall))]
     [NotifyPropertyChangedFor(nameof(ShowProgressBar))]
     [NotifyPropertyChangedFor(nameof(IsProgressIndeterminate))]
+    [NotifyPropertyChangedFor(nameof(IsHighlightedBanner))]
+    [NotifyPropertyChangedFor(nameof(BannerBadgeText))]
+    [NotifyPropertyChangedFor(nameof(HasPendingUpdate))]
+    [NotifyPropertyChangedFor(nameof(PendingUpdateBadgeText))]
     [NotifyPropertyChangedFor(nameof(HeadlineText))]
     private VlcUpdateStatus _status = VlcUpdateStatus.Unchecked;
 
@@ -58,7 +62,25 @@ public sealed partial class UpdateViewModel : ObservableObject, IDisposable
     private string _progressText = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPendingUpdate))]
+    [NotifyPropertyChangedFor(nameof(PendingUpdateBadgeText))]
     private VlcUpdateRelease? _availableRelease;
+
+    public bool HasPendingUpdate => AvailableRelease is not null;
+    public string PendingUpdateBadgeText => AvailableRelease is not null
+        ? $"⬆ Update {AvailableRelease.FormattedVersion}"
+        : string.Empty;
+    public bool IsHighlightedBanner => Status is VlcUpdateStatus.NeedUpdate or VlcUpdateStatus.ReadyToInstall or VlcUpdateStatus.Downloading;
+    public string BannerBadgeText => Status switch
+    {
+        VlcUpdateStatus.NeedUpdate => "UPDATE AVAILABLE",
+        VlcUpdateStatus.ReadyToInstall => "READY TO INSTALL",
+        VlcUpdateStatus.Downloading => "DOWNLOADING",
+        VlcUpdateStatus.Verifying => "VERIFYING",
+        VlcUpdateStatus.UpToDate => "UP TO DATE",
+        VlcUpdateStatus.CheckFailed or VlcUpdateStatus.InstallFailed => "UPDATE ERROR",
+        _ => "UPDATES",
+    };
 
     public string InstalledVersionText =>
         _installedVersion.Revision > 0
@@ -137,11 +159,28 @@ public sealed partial class UpdateViewModel : ObservableObject, IDisposable
     private void ToggleDetails() => IsDetailsExpanded = !IsDetailsExpanded;
 
     [RelayCommand]
+    private void ShowBanner()
+    {
+        if (AvailableRelease is not null)
+        {
+            if (Status == VlcUpdateStatus.Unchecked)
+            {
+                Status = string.IsNullOrWhiteSpace(_verifiedInstallerPath)
+                    ? VlcUpdateStatus.NeedUpdate
+                    : VlcUpdateStatus.ReadyToInstall;
+            }
+
+            IsPaneVisible = true;
+        }
+    }
+
+    [RelayCommand]
     private void Dismiss()
     {
         IsDetailsExpanded = false;
         IsPaneVisible = false;
-        if (Status is not VlcUpdateStatus.Downloading)
+        // Preserve AvailableRelease so the Menu Bar "⬆ Update X.Y.Z" badge remains clickable.
+        if (Status is not (VlcUpdateStatus.Downloading or VlcUpdateStatus.ReadyToInstall))
         {
             Status = VlcUpdateStatus.Unchecked;
         }

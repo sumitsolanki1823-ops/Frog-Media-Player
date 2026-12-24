@@ -78,7 +78,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private bool _enableUpdateNotifications = true;
 
     [ObservableProperty]
-    private int _updateCheckIntervalDays = 7;
+    private int _updateCheckIntervalDays;
 
     [ObservableProperty]
     private string _updateStatusUrl =

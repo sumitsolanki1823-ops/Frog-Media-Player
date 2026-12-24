@@ -2,7 +2,7 @@ FROG PLAYER - LICENSE & THIRD-PARTY NOTICES
 ===========================================================================
 
 Frog Player Desktop Application
-Copyright (c) 2026 FrogPlayer Studio. All rights reserved.
+Copyright (c) 2026 solanki limited. All rights reserved.
 
 Frog Player enforces strict separation between its core .NET 8 application
 code and third-party native media libraries. Please review the components

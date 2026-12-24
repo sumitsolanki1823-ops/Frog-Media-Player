@@ -91,7 +91,7 @@ public sealed partial class App : Application, IAsyncDisposable
     {
         try
         {
-            await Task.Delay(TimeSpan.FromSeconds(3), cancellationToken).ConfigureAwait(false);
+            await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken).ConfigureAwait(false);
             await updateVm.CheckForUpdatesAsync(explicitCheck: false, cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
