@@ -1,8 +1,4 @@
-0.1.5
-https://github.com/sumitsolanki1823-ops/Frog-Media-Player/releases/download/v0.1.5/setup-frogplayer-win64.exe
-SHA256: 24E5E5729598BFE100D618CFC5CCFF2E9D63082EA1D9C17362E5A5B242705B61
-Frog Media Player 0.1.5 — solanki limited
-- Prominent cobalt-blue UPDATE AVAILABLE banner with Update Now button and Details drawer.
-- Persistent Menu Bar Update pill stays visible even if dismissed, until you update.
-- Background update check runs silently on every launch (configurable in Preferences).
-- Publisher metadata standardized to solanki limited across installer, app properties, and About dialog.
+0.1.6
+https://github.com/sumitsolanki1823-ops/Frog-Media-Player/releases/download/v0.1.6/setup-frogplayer-win64.exe
+SHA256: 4575051F743EA3AA1BD158CA798D1D3FFFFA1FC3CBCC58707987B3059EE2C84E
+Clearer update banner showing installed vs. new version + SHA-256 verification status, and crisper Windows 11 taskbar ThumbButton colors for Light & Dark taskbars.
