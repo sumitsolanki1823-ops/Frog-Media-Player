@@ -50,10 +50,10 @@ public partial class MainWindow : Window
     private bool _lastTaskbarPlaying;
     private bool _lastTaskbarMuted;
     private bool _taskbarIconsInitialized;
-    private static readonly DrawingImage ThumbPlayIcon = BuildThumbIcon("#60A5FA", "M 4,2 L 14,8 L 4,14 Z", withPen: false);
-    private static readonly DrawingImage ThumbPauseIcon = BuildThumbIcon("#60A5FA", "M 3,2 H 6.5 V 14 H 3 Z M 9.5,2 H 13 V 14 H 9.5 Z", withPen: false);
-    private static readonly DrawingImage ThumbUnmutedIcon = BuildThumbIcon("#CBD5E1", "M 2,5.5 H 5.5 L 10,2 V 14 L 5.5,10.5 H 2 Z M 11.5,4.5 L 14,8 L 11.5,11.5 L 11.5,9.5 L 12.6,8 L 11.5,6.5 Z", withPen: false);
-    private static readonly DrawingImage ThumbMutedIcon = BuildThumbIcon("#F87171", "M 2,5.5 H 5.5 L 10,2 V 14 L 5.5,10.5 H 2 Z M 11.5,5 L 14.5,11 M 14.5,5 L 11.5,11", withPen: true);
+    private static readonly DrawingImage ThumbPlayIcon = BuildThumbIcon("#2563EB", "M 4,2 L 14,8 L 4,14 Z", withPen: false);
+    private static readonly DrawingImage ThumbPauseIcon = BuildThumbIcon("#2563EB", "M 3,2 H 6.5 V 14 H 3 Z M 9.5,2 H 13 V 14 H 9.5 Z", withPen: false);
+    private static readonly DrawingImage ThumbUnmutedIcon = BuildThumbIcon("#475569", "M 2,5.5 H 5.5 L 10,2 V 14 L 5.5,10.5 H 2 Z M 11.5,4.5 L 14,8 L 11.5,11.5 L 11.5,9.5 L 12.6,8 L 11.5,6.5 Z", withPen: false);
+    private static readonly DrawingImage ThumbMutedIcon = BuildThumbIcon("#EF4444", "M 2,5.5 H 5.5 L 10,2 V 14 L 5.5,10.5 H 2 Z M 11.5,5 L 14.5,11 M 14.5,5 L 11.5,11", withPen: true);
 
     private Rect _restoreMiniBounds;
     private double _restoreMinWidth;

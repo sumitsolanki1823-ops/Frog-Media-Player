@@ -100,7 +100,7 @@ public sealed partial class UpdateViewModel : ObservableObject, IDisposable
     public string HeadlineText => Status switch
     {
         VlcUpdateStatus.Checking => "Checking for Frog Player updates...",
-        VlcUpdateStatus.NeedUpdate => $"A new version of Frog Player is available: {LatestVersionText}",
+        VlcUpdateStatus.NeedUpdate => $"Frog Player {LatestVersionText} is available (you have {InstalledVersionText})",
         VlcUpdateStatus.UpToDate => _updateEngine?.IsPackagedStoreBuild == true
             ? $"Frog Player {InstalledVersionText} is managed by Microsoft Store."
             : $"You have the latest version of Frog Player: {InstalledVersionText}.",
@@ -108,7 +108,7 @@ public sealed partial class UpdateViewModel : ObservableObject, IDisposable
             ? $"Downloading Frog Player {LatestVersionText}..."
             : ProgressText,
         VlcUpdateStatus.Verifying => "Verifying downloaded installer integrity (SHA-256)...",
-        VlcUpdateStatus.ReadyToInstall => $"Frog Player {LatestVersionText} is ready. Close and install now?",
+        VlcUpdateStatus.ReadyToInstall => $"Verified (SHA-256) — Frog Player {LatestVersionText} is ready. Close and install now?",
         VlcUpdateStatus.InstallFailed => string.IsNullOrWhiteSpace(ErrorMessage)
             ? "Could not launch the downloaded installer."
             : ErrorMessage,

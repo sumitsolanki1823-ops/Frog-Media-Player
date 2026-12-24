@@ -31,7 +31,7 @@
               <DrawingImage.Drawing>
                 <DrawingGroup>
                   <GeometryDrawing Brush="Transparent" Geometry="M 0,0 L 16,0 L 16,16 L 0,16 Z" />
-                  <GeometryDrawing Brush="#F8FAFC" Geometry="M 2,2 H 4.5 V 14 H 2 Z M 5.5,8 L 14,2 V 14 Z" />
+                  <GeometryDrawing Brush="#475569" Geometry="M 2,2 H 4.5 V 14 H 2 Z M 5.5,8 L 14,2 V 14 Z" />
                 </DrawingGroup>
               </DrawingImage.Drawing>
             </DrawingImage>
@@ -45,7 +45,7 @@
               <DrawingImage.Drawing>
                 <DrawingGroup>
                   <GeometryDrawing Brush="Transparent" Geometry="M 0,0 L 16,0 L 16,16 L 0,16 Z" />
-                  <GeometryDrawing Brush="#60A5FA" Geometry="M 4,2 L 14,8 L 4,14 Z" />
+                  <GeometryDrawing Brush="#2563EB" Geometry="M 4,2 L 14,8 L 4,14 Z" />
                 </DrawingGroup>
               </DrawingImage.Drawing>
             </DrawingImage>
@@ -59,7 +59,7 @@
               <DrawingImage.Drawing>
                 <DrawingGroup>
                   <GeometryDrawing Brush="Transparent" Geometry="M 0,0 L 16,0 L 16,16 L 0,16 Z" />
-                  <GeometryDrawing Brush="#F8FAFC" Geometry="M 2,2 L 10.5,8 L 2,14 Z M 11.5,2 H 14 V 14 H 11.5 Z" />
+                  <GeometryDrawing Brush="#475569" Geometry="M 2,2 L 10.5,8 L 2,14 Z M 11.5,2 H 14 V 14 H 11.5 Z" />
                 </DrawingGroup>
               </DrawingImage.Drawing>
             </DrawingImage>
@@ -73,7 +73,7 @@
               <DrawingImage.Drawing>
                 <DrawingGroup>
                   <GeometryDrawing Brush="Transparent" Geometry="M 0,0 L 16,0 L 16,16 L 0,16 Z" />
-                  <GeometryDrawing Brush="#CBD5E1" Geometry="M 2,5.5 H 5.5 L 10,2 V 14 L 5.5,10.5 H 2 Z M 11.5,4.5 L 14,8 L 11.5,11.5 L 11.5,9.5 L 12.6,8 L 11.5,6.5 Z" />
+                  <GeometryDrawing Brush="#475569" Geometry="M 2,5.5 H 5.5 L 10,2 V 14 L 5.5,10.5 H 2 Z M 11.5,4.5 L 14,8 L 11.5,11.5 L 11.5,9.5 L 12.6,8 L 11.5,6.5 Z" />
                 </DrawingGroup>
               </DrawingImage.Drawing>
             </DrawingImage>
