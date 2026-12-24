@@ -33,7 +33,14 @@
             <CheckBox Content="Show Seekbar Hover Frame Thumbnail Previews (FFmpeg)" IsChecked="{Binding Settings.ShowSeekbarThumbnails, Mode=TwoWay}" Margin="0,0,0,14" />
 
             <TextBlock Text="{Binding Settings.MouseHideTimeoutMs, StringFormat='Fullscreen Controls Auto-Hide Delay: {0} ms'}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
-            <Slider Width="280" HorizontalAlignment="Left" Minimum="800" Maximum="6000" SmallChange="200" Value="{Binding Settings.MouseHideTimeoutMs, Mode=TwoWay}" Margin="0,0,0,10" />
+            <Slider Width="280" HorizontalAlignment="Left" Minimum="800" Maximum="6000" SmallChange="200" Value="{Binding Settings.MouseHideTimeoutMs, Mode=TwoWay}" Margin="0,0,0,16" />
+
+            <TextBlock Text="Software Updates (VLC-Style)" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <CheckBox Content="Activate updates notifier (auto-check in background)" IsChecked="{Binding Settings.EnableUpdateNotifications, Mode=TwoWay}" Margin="0,0,0,8" />
+            <TextBlock Text="{Binding Settings.UpdateCheckIntervalDays, StringFormat='Check interval: every {0} day(s) (0 = every launch)'}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+            <Slider Width="280" HorizontalAlignment="Left" Minimum="0" Maximum="30" SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Settings.UpdateCheckIntervalDays, Mode=TwoWay}" Margin="0,0,0,10" />
+            <TextBlock Text="Update Status URL (HTTPS base path)" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+            <TextBox Width="520" HorizontalAlignment="Left" Padding="8,4" Text="{Binding Settings.UpdateStatusUrl, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
           </StackPanel>
         </ScrollViewer>
       </TabItem>

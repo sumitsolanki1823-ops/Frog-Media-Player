@@ -213,6 +213,76 @@ public sealed class TransportViewModelTests : IDisposable
         Assert.False(vm.IsSleepOnTrackEnd);
     }
 
+    [Fact]
+    public async Task UpdateViewModel_VlcStateMachineHandlesNeedUpdateUpToDateAndDismiss()
+    {
+        var services = new ServiceCollection()
+            .AddFrogPlayerServices(Path.Combine(_tempDir, "settings.json"), Path.Combine(_tempDir, "library.db"), useNativeLibVlc: false)
+            .BuildServiceProvider();
+
+        using var settingsStore = new FrogPlayer.Settings.JsonSettingsStore(Path.Combine(_tempDir, "settings-upd.json"));
+        var settings = new SettingsViewModel(settingsStore);
+        var fakeEngine = new StubVlcUpdateEngine(
+            new FrogPlayer.Core.Abstractions.VlcUpdateRelease(2, 5, 0, 0, "https://example.com/setup.exe", "Important security fixes.", new string('A', 64)));
+
+        using var vm = new UpdateViewModel(settings, fakeEngine, installedVersion: new Version(0, 1, 3, 0));
+
+        Assert.Equal(FrogPlayer.Core.Abstractions.VlcUpdateStatus.Unchecked, vm.Status);
+        Assert.True(vm.ShouldRunScheduledAutoCheck(DateTimeOffset.UtcNow));
+
+        await vm.CheckForUpdatesAsync(explicitCheck: false);
+        Assert.Equal(FrogPlayer.Core.Abstractions.VlcUpdateStatus.NeedUpdate, vm.Status);
+        Assert.True(vm.IsPaneVisible);
+        Assert.True(vm.HasSecurityNotice);
+        Assert.True(vm.CanDownload);
+        Assert.Equal("2.5.0", vm.LatestVersionText);
+
+        vm.ToggleDetailsCommand.Execute(null);
+        Assert.True(vm.IsDetailsExpanded);
+
+        vm.DismissCommand.Execute(null);
+        Assert.False(vm.IsPaneVisible);
+        Assert.False(vm.IsDetailsExpanded);
+        Assert.Equal(FrogPlayer.Core.Abstractions.VlcUpdateStatus.Unchecked, vm.Status);
+
+        fakeEngine.Release = new FrogPlayer.Core.Abstractions.VlcUpdateRelease(0, 1, 3, 0, "https://example.com/setup.exe", "Current build.");
+        await vm.CheckForUpdatesAsync(explicitCheck: true);
+        Assert.Equal(FrogPlayer.Core.Abstractions.VlcUpdateStatus.UpToDate, vm.Status);
+        Assert.True(vm.IsPaneVisible);
+    }
+
+    private sealed class StubVlcUpdateEngine(FrogPlayer.Core.Abstractions.VlcUpdateRelease release)
+        : FrogPlayer.Core.Abstractions.IVlcUpdateEngine
+    {
+        public FrogPlayer.Core.Abstractions.VlcUpdateRelease? Release { get; set; } = release;
+        public FrogPlayer.Core.Abstractions.VlcUpdateRelease? LatestRelease => Release;
+        public bool IsPackagedStoreBuild => false;
+
+        public Task<FrogPlayer.Core.Abstractions.VlcUpdateCheckResult> CheckAsync(string statusUrl, CancellationToken cancellationToken = default) =>
+            Task.FromResult(new FrogPlayer.Core.Abstractions.VlcUpdateCheckResult(true, Release));
+
+        public bool NeedUpgrade(Version currentVersion, FrogPlayer.Core.Abstractions.VlcUpdateRelease? candidate = null)
+        {
+            var r = candidate ?? Release;
+            return r is not null && FrogPlayer.Infrastructure.Updates.VlcUpdateStatusParser.NeedUpgrade(currentVersion, r);
+        }
+
+        public Task<FrogPlayer.Core.Abstractions.VlcUpdateDownloadResult> DownloadAndVerifyAsync(
+            FrogPlayer.Core.Abstractions.VlcUpdateRelease target,
+            string? destinationDirectory = null,
+            IProgress<FrogPlayer.Core.Abstractions.VlcUpdateDownloadProgress>? progress = null,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(new FrogPlayer.Core.Abstractions.VlcUpdateDownloadResult(false, null, "Stub"));
+
+        public bool LaunchInstaller(string installerPath, out string? errorMessage)
+        {
+            errorMessage = "Stub";
+            return false;
+        }
+
+        public void Dispose() { }
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_tempDir))

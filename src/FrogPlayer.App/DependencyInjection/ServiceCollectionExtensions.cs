@@ -1,4 +1,5 @@
 using System.IO;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Media;
 using FrogPlayer.AudioEngine;
@@ -89,12 +90,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IMediaConverter, FfmpegMediaConverter>();
         services.AddSingleton<IRecordingService, FfmpegRecordingService>();
         services.AddSingleton<CrashDiagnosticsService>();
-        services.AddSingleton<IUpdateManifestClient>(_ => new UpdateManifestClient());
-        services.AddSingleton<IUpdateDownloadManager>(_ => new UpdateDownloadManager());
-        services.AddSingleton<IUpdateIntegrityVerifier, UpdateIntegrityVerifier>();
-        services.AddSingleton<IUpdateInstallerManager, UpdateInstallerManager>();
-        services.AddSingleton<UpdateHistoryStore>();
-        services.AddSingleton<UpdateService>();
+        services.AddSingleton<FrogPlayer.Core.Abstractions.IVlcUpdateEngine>(_ => new VlcUpdateEngine());
         services.AddSingleton<IAudioPipeline, ParametricEqualizer>();
         services.AddSingleton<IVideoRenderer, VideoPipelinePolicy>();
         services.AddSingleton<IMediaLibraryScanner, IncrementalLibraryScanner>();
@@ -130,6 +126,11 @@ public static class ServiceCollectionExtensions
         services.AddSingleton(sp => new SettingsViewModel(
             sp.GetRequiredService<ISettingsStore>(),
             useNativeLibVlc ? ThemePaletteManager.ApplyTheme : null));
+        services.AddSingleton(sp => new UpdateViewModel(
+            sp.GetRequiredService<SettingsViewModel>(),
+            sp.GetRequiredService<FrogPlayer.Core.Abstractions.IVlcUpdateEngine>(),
+            sp.GetRequiredService<IUiDispatcher>(),
+            Assembly.GetExecutingAssembly().GetName().Version ?? new Version(0, 1, 3, 0)));
         services.AddSingleton<MainPlayerViewModel>();
         services.AddTransient<MainWindow>();
 

@@ -99,13 +99,9 @@ public sealed record AppSettings
     public string ActiveEqualizerPreset { get; init; } = "Flat";
     public IReadOnlyList<string> LibraryFolders { get; init; } = Array.Empty<string>();
     public IReadOnlyList<string> RecentMediaPaths { get; init; } = Array.Empty<string>();
-    public bool AutomaticallyCheckForUpdates { get; init; } = true;
-    public bool AutomaticallyDownloadUpdates { get; init; }
-    public bool NotifyBeforeInstalling { get; init; } = true;
-    public bool CheckForBetaUpdates { get; init; }
-    public string UpdateChannel { get; init; } = "stable";
-    public string UpdateManifestUrl { get; init; } =
-        "https://github.com/sumitsolanki1823-ops/Frog-Media-Player/releases/latest/download/update.json";
-    public string? UpdateBetaManifestUrl { get; init; }
-    public string? DismissedUpdateVersion { get; init; }
+    public bool EnableUpdateNotifications { get; init; } = true;
+    public int UpdateCheckIntervalDays { get; init; } = 7;
+    public string UpdateStatusUrl { get; init; } =
+        "https://raw.githubusercontent.com/sumitsolanki1823-ops/Frog-Media-Player/main/build/updates/status";
+    public DateTimeOffset? LastUpdateCheckUtc { get; init; }
 }

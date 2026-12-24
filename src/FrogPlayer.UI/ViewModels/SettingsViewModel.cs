@@ -72,23 +72,16 @@ public sealed partial class SettingsViewModel : ObservableObject
     private string _saveStatus = string.Empty;
 
     [ObservableProperty]
-    private bool _automaticallyCheckForUpdates = true;
+    private bool _enableUpdateNotifications = true;
 
     [ObservableProperty]
-    private bool _automaticallyDownloadUpdates;
+    private int _updateCheckIntervalDays = 7;
 
     [ObservableProperty]
-    private bool _notifyBeforeInstalling = true;
+    private string _updateStatusUrl =
+        "https://raw.githubusercontent.com/sumitsolanki1823-ops/Frog-Media-Player/main/build/updates/status";
 
-    [ObservableProperty]
-    private bool _checkForBetaUpdates;
-
-    [ObservableProperty]
-    private string _updateChannel = "stable";
-
-    [ObservableProperty]
-    private string _updateManifestUrl =
-        "https://github.com/sumitsolanki1823-ops/Frog-Media-Player/releases/latest/download/update.json";
+    public DateTimeOffset? LastUpdateCheckUtc { get; private set; }
 
     public IReadOnlyList<string> AvailableThemes { get; } = ["FrogCobalt", "FrogDark", "FrogLight", "FrogEmerald"];
     public IReadOnlyList<string> AvailableHardwareProfiles { get; } =
@@ -131,14 +124,12 @@ public sealed partial class SettingsViewModel : ObservableObject
         PreferredQuality = string.IsNullOrWhiteSpace(loaded.PreferredQuality) ? "Auto" : loaded.PreferredQuality;
         AutoQualityBySpeed = loaded.AutoQualityBySpeed;
         RecentMediaPaths = loaded.RecentMediaPaths;
-        AutomaticallyCheckForUpdates = loaded.AutomaticallyCheckForUpdates;
-        AutomaticallyDownloadUpdates = loaded.AutomaticallyDownloadUpdates;
-        NotifyBeforeInstalling = loaded.NotifyBeforeInstalling;
-        CheckForBetaUpdates = loaded.CheckForBetaUpdates;
-        UpdateChannel = loaded.UpdateChannel;
-        UpdateManifestUrl = string.IsNullOrWhiteSpace(loaded.UpdateManifestUrl)
-            ? "https://github.com/sumitsolanki1823-ops/Frog-Media-Player/releases/latest/download/update.json"
-            : loaded.UpdateManifestUrl;
+        EnableUpdateNotifications = loaded.EnableUpdateNotifications;
+        UpdateCheckIntervalDays = Math.Clamp(loaded.UpdateCheckIntervalDays, 0, 90);
+        UpdateStatusUrl = string.IsNullOrWhiteSpace(loaded.UpdateStatusUrl)
+            ? "https://raw.githubusercontent.com/sumitsolanki1823-ops/Frog-Media-Player/main/build/updates/status"
+            : loaded.UpdateStatusUrl;
+        LastUpdateCheckUtc = loaded.LastUpdateCheckUtc;
         _applyThemeCallback?.Invoke(SelectedTheme);
     }
 
@@ -149,6 +140,20 @@ public sealed partial class SettingsViewModel : ObservableObject
         {
             var current = await _store.LoadAsync(cancellationToken).ConfigureAwait(false);
             await _store.SaveAsync(current with { RecentMediaPaths = paths }, cancellationToken).ConfigureAwait(false);
+        }
+        catch (ObjectDisposedException)
+        {
+            // Ignore shutdown races when DI container disposes store mid-save.
+        }
+    }
+
+    public async Task RecordUpdateCheckTimestampAsync(DateTimeOffset timestampUtc, CancellationToken cancellationToken = default)
+    {
+        LastUpdateCheckUtc = timestampUtc;
+        try
+        {
+            var current = await _store.LoadAsync(cancellationToken).ConfigureAwait(false);
+            await _store.SaveAsync(current with { LastUpdateCheckUtc = timestampUtc }, cancellationToken).ConfigureAwait(false);
         }
         catch (ObjectDisposedException)
         {
@@ -182,12 +187,10 @@ public sealed partial class SettingsViewModel : ObservableObject
             PreferredQuality = PreferredQuality,
             AutoQualityBySpeed = AutoQualityBySpeed,
             RecentMediaPaths = RecentMediaPaths,
-            AutomaticallyCheckForUpdates = AutomaticallyCheckForUpdates,
-            AutomaticallyDownloadUpdates = AutomaticallyDownloadUpdates,
-            NotifyBeforeInstalling = NotifyBeforeInstalling,
-            CheckForBetaUpdates = CheckForBetaUpdates,
-            UpdateChannel = CheckForBetaUpdates ? "beta" : "stable",
-            UpdateManifestUrl = UpdateManifestUrl,
+            EnableUpdateNotifications = EnableUpdateNotifications,
+            UpdateCheckIntervalDays = Math.Clamp(UpdateCheckIntervalDays, 0, 90),
+            UpdateStatusUrl = UpdateStatusUrl,
+            LastUpdateCheckUtc = LastUpdateCheckUtc,
         };
 
         await _store.SaveAsync(updated, cancellationToken).ConfigureAwait(false);

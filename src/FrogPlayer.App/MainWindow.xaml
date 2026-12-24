@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vlc="clr-namespace:LibVLCSharp.WPF;assembly=LibVLCSharp.WPF"
+        xmlns:controls="clr-namespace:FrogPlayer.App.Controls"
         xmlns:sys="clr-namespace:System;assembly=System.Runtime"
         Title="{Binding Transport.Title}"
         Icon="pack://application:,,,/FrogPlayer.App;component/Assets/FrogPlayerIcon.ico"
@@ -359,6 +360,7 @@
 
           <MenuItem Header="_Help">
             <MenuItem Header="_Keyboard Shortcuts" InputGestureText="F1" Click="ShortcutsMenuItem_Click" />
+            <MenuItem Header="Check for _Updates..." Click="CheckForUpdatesMenuItem_Click" />
             <Separator />
             <MenuItem Header="_About Frog Player" InputGestureText="Shift+F1" Click="AboutMenuItem_Click" />
           </MenuItem>
@@ -366,6 +368,7 @@
       </DockPanel>
     </Border>
 
+      <controls:UpdatePane DataContext="{Binding Update}" />
     </StackPanel>
 
     <!-- Row 1: Pure VLC Video Stage + Collapsible Playlist Drawer -->

@@ -50,21 +50,6 @@
                Margin="0,0,0,8"
                MinHeight="16" />
 
-    <Border Background="{DynamicResource SurfaceElevatedBrush}"
-            BorderBrush="{DynamicResource BorderSubtleBrush}"
-            BorderThickness="1"
-            CornerRadius="8"
-            Padding="14"
-            Margin="0,0,0,14">
-      <StackPanel>
-        <TextBlock Text="Updates" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8" />
-        <CheckBox x:Name="AutomaticCheckBox" Content="Automatically check for updates" Margin="0,0,0,6" Checked="UpdateOptionChanged" Unchecked="UpdateOptionChanged" />
-        <CheckBox x:Name="AutomaticDownloadCheckBox" Content="Automatically download updates" Margin="0,0,0,6" Checked="UpdateOptionChanged" Unchecked="UpdateOptionChanged" />
-        <CheckBox x:Name="NotifyInstallCheckBox" Content="Notify me before installing" Margin="0,0,0,6" Checked="UpdateOptionChanged" Unchecked="UpdateOptionChanged" />
-        <CheckBox x:Name="BetaCheckBox" Content="Check for beta updates" Checked="UpdateOptionChanged" Unchecked="UpdateOptionChanged" />
-      </StackPanel>
-    </Border>
-
     <DockPanel LastChildFill="False">
       <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
         <Button Content="Check for Updates"

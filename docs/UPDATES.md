@@ -1,34 +1,41 @@
-# Frog Player update releases
+# Frog Player Update System (VLC-Style)
 
-Frog Player checks a developer-controlled HTTPS manifest. Uptodown is a distribution channel only; it does not send update notifications to an independently installed desktop application.
+Frog Player uses a VLC-inspired over-the-air update system modeled directly after `vlc/src/misc/update.c`, `include/vlc_update.h`, and `UpdatePane.qml`.
 
-## Publishing a release
+## How It Works
 
-1. Build and publish a signed x64 NSIS installer.
-2. Calculate the installer SHA-256:
-   ```powershell
-   Get-FileHash .\artifacts\installer\setup-frogplayer-win64.exe -Algorithm SHA256
-   ```
-3. Copy `build/update-manifest.example.json` and set `latestVersion`, `releaseDate`, `downloadUrl`, `sha256`, `fileSize`, `releaseNotes`, and `releasePageUrl`.
-4. Host the manifest over HTTPS at the URL configured in Frog Player settings. GitHub Releases asset URLs and a dedicated CDN are supported.
-5. Keep `downloadUrl` HTTPS. Use a stable installer filename and do not replace an existing published installer.
-6. Publish the installer and manifest only after the Authenticode certificate and publisher match `FrogPlayer Studio`.
-7. Submit the same release to Uptodown only after the independently downloadable HTTPS installer is available.
+1. **Architecture-specific status file (HTTPS, <= 64 KiB):**
+   - Base URL: `https://raw.githubusercontent.com/sumitsolanki1823-ops/Frog-Media-Player/main/build/updates/status`
+   - Automatically resolves to `-win-x64` or `-win-arm64` (matching VLC's `UPDATE_VLC_STATUS_URL "-win-x64"` pattern).
+   - Format:
+     ```text
+     0.1.3
+     https://github.com/.../setup-frogplayer-win64.exe
+     SHA256: <64-hex-digest>
+     Release description text (any "security" notice is highlighted in red).
+     ```
+2. **Inline UpdatePane Banner (`Help -> Check for Updates...`):**
+   - Appears cleanly beneath the menu bar with **Details**, **Re-check**, **Download / Cancel / Install & Close**, and **Dismiss** buttons.
+   - Runs background checks asynchronously 3 seconds after launch when `EnableUpdateNotifications` is enabled and `UpdateCheckIntervalDays` (default: `7` days) has elapsed.
+   - Silently stays hidden on startup if up-to-date or offline; displays full status when triggered explicitly via **Help -> Check for Updates...** or **About -> Check for Updates**.
+3. **Integrity & Safety:**
+   - Enforces HTTPS for both the status file and installer download URL.
+   - Optional companion `status-win-x64.sha256` sidecar verification.
+   - Mandatory post-download SHA-256 verification (and optional RSA-SHA256 detached signature when a trusted public key is configured).
+   - Deletes partial, cancelled, corrupted, or unverified files immediately (mirroring VLC's `vlc_unlink` behavior).
+   - Never forces a restart during playback — asks the user to click **Install & Close**.
+   - Automatically detects Microsoft Store / MSIX builds and defers updates to the Store.
 
-## Manifest
+## Publishing a Release
 
-The example is at [build/update-manifest.example.json](../build/update-manifest.example.json).
+Generate `build/updates/status-win-x64` and `status-win-x64.sha256` with one command:
 
-The app rejects:
-- Manifests for another app ID.
-- Invalid semantic versions.
-- Non-HTTPS package URLs.
-- Missing or malformed SHA-256 values.
-- Packages whose SHA-256 or Authenticode publisher verification fails.
-- Downgrades that are not greater than the installed version.
+```powershell
+.\build\generate-update-status.ps1 `
+    -Version "0.1.4" `
+    -DownloadUrl "https://github.com/sumitsolanki1823-ops/Frog-Media-Player/releases/download/v0.1.4/setup-frogplayer-win64.exe" `
+    -InstallerPath ".\artifacts\installer\setup-frogplayer-win64.exe" `
+    -Description "Release notes here (mention security if applicable)."
+```
 
-## Silent upgrades
-
-The NSIS installer accepts `/S /RESTART=1`. It closes the running application safely, preserves `settings.json` and `library.db`, writes backups, installs in place, and restarts Frog Player after a successful silent update.
-
-Never distribute an unsigned installer or point the manifest at an uncontrolled URL.
+Commit and push `build/updates/status-win-x64` and `build/updates/status-win-x64.sha256` after uploading the release binary.

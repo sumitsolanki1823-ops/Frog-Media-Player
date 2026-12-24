@@ -1,0 +1,109 @@
+<UserControl x:Class="FrogPlayer.App.Controls.UpdatePane"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Visibility="{Binding IsPaneVisible, Converter={StaticResource BoolToVisibility}}">
+  <Border Background="{DynamicResource SurfaceElevatedBrush}"
+          BorderBrush="{DynamicResource BorderSubtleBrush}"
+          BorderThickness="0,0,0,1"
+          Padding="14,8">
+    <StackPanel>
+      <DockPanel LastChildFill="True">
+        <!-- Action buttons on the right (mirrors VLC 4 UpdatePane.qml) -->
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+          <Button Content="Details ▾"
+                  Style="{DynamicResource NormalToolbarButton}"
+                  FontSize="11.5"
+                  Padding="8,4"
+                  Margin="0,0,6,0"
+                  Visibility="{Binding HasDescription, Converter={StaticResource BoolToVisibility}}"
+                  Command="{Binding ToggleDetailsCommand}" />
+
+          <Button Content="Re-check"
+                  Style="{DynamicResource FluentPillButton}"
+                  FontSize="11.5"
+                  Padding="10,4"
+                  Margin="0,0,6,0"
+                  Visibility="{Binding CanRecheck, Converter={StaticResource BoolToVisibility}}"
+                  Command="{Binding CheckForUpdatesExplicitCommand}" />
+
+          <Button Content="Download"
+                  Style="{DynamicResource AccentPlayButton}"
+                  FontSize="11.5"
+                  Padding="12,4"
+                  Margin="0,0,6,0"
+                  Visibility="{Binding CanDownload, Converter={StaticResource BoolToVisibility}}"
+                  Command="{Binding DownloadCommand}" />
+
+          <Button Content="Cancel"
+                  Style="{DynamicResource FluentPillButton}"
+                  FontSize="11.5"
+                  Padding="10,4"
+                  Margin="0,0,6,0"
+                  Visibility="{Binding CanCancelDownload, Converter={StaticResource BoolToVisibility}}"
+                  Command="{Binding CancelDownloadCommand}" />
+
+          <Button Content="Install &amp; Close"
+                  Style="{DynamicResource AccentPlayButton}"
+                  FontSize="11.5"
+                  Padding="12,4"
+                  Margin="0,0,6,0"
+                  Visibility="{Binding CanInstall, Converter={StaticResource BoolToVisibility}}"
+                  Command="{Binding InstallAndCloseCommand}" />
+
+          <Button Content="✕"
+                  Style="{DynamicResource NormalToolbarButton}"
+                  Width="26"
+                  Height="26"
+                  FontSize="11"
+                  ToolTip="Dismiss"
+                  AutomationProperties.Name="Dismiss Update Banner"
+                  Command="{Binding DismissCommand}" />
+        </StackPanel>
+
+        <!-- Icon + status headline -->
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Image Source="pack://application:,,,/FrogPlayer.App;component/Assets/FrogPlayerIcon.png"
+                 Width="20"
+                 Height="20"
+                 Margin="0,0,10,0"
+                 RenderOptions.BitmapScalingMode="HighQuality" />
+          <TextBlock Text="{Binding HeadlineText}"
+                     FontSize="12.5"
+                     FontWeight="SemiBold"
+                     Foreground="{DynamicResource TextPrimaryBrush}"
+                     TextTrimming="CharacterEllipsis"
+                     VerticalAlignment="Center" />
+        </StackPanel>
+      </DockPanel>
+
+      <!-- Progress Bar (indeterminate when checking/verifying, determinate when downloading) -->
+      <ProgressBar Height="4"
+                   Margin="0,6,0,0"
+                   Minimum="0"
+                   Maximum="1"
+                   Value="{Binding ProgressFraction, Mode=OneWay}"
+                   IsIndeterminate="{Binding IsProgressIndeterminate}"
+                   Foreground="{DynamicResource FrogAccentBrush}"
+                   Background="{DynamicResource SurfaceBaseBrush}"
+                   BorderThickness="0"
+                   Visibility="{Binding ShowProgressBar, Converter={StaticResource BoolToVisibility}}" />
+
+      <!-- Expandable release notes drawer (highlights 'security' in red like VLC's UpdatePane.qml) -->
+      <Border Margin="0,8,0,0"
+              Padding="12,8"
+              CornerRadius="6"
+              Background="{DynamicResource SurfaceBaseBrush}"
+              BorderBrush="{DynamicResource BorderSubtleBrush}"
+              BorderThickness="1"
+              MaxHeight="190"
+              Visibility="{Binding IsDetailsExpanded, Converter={StaticResource BoolToVisibility}}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <TextBlock x:Name="DescriptionTextBlock"
+                     FontSize="12"
+                     Foreground="{DynamicResource TextPrimaryBrush}"
+                     TextWrapping="Wrap" />
+        </ScrollViewer>
+      </Border>
+    </StackPanel>
+  </Border>
+</UserControl>

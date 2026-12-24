@@ -1,14 +1,9 @@
 using System.Windows;
 using FrogPlayer.App.DependencyInjection;
 using FrogPlayer.App.Interop;
-using FrogPlayer.App.Dialogs;
 using FrogPlayer.Infrastructure.Diagnostics;
-using FrogPlayer.Infrastructure.Updates;
-using FrogPlayer.Settings;
 using FrogPlayer.UI.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
-using System.Reflection;
-using System.Windows.Threading;
 
 namespace FrogPlayer.App;
 
@@ -17,8 +12,7 @@ public sealed partial class App : Application, IAsyncDisposable
     private ServiceProvider? _services;
     private SingleInstanceCoordinator? _singleInstance;
     private CrashDiagnosticsService? _diagnostics;
-    private DispatcherTimer? _updateCheckTimer;
-    private string? _lastUpdateNotificationVersion;
+    private CancellationTokenSource? _startupUpdateCts;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -66,16 +60,12 @@ public sealed partial class App : Application, IAsyncDisposable
 
             var mainWindow = _services.GetRequiredService<MainWindow>();
             mainWindow.Show();
-            mainWindow.CheckForUpdatesCallback = () => CheckForUpdatesAsync(mainWindow);
-            if (vm.Settings.AutomaticallyCheckForUpdates)
+
+            // VLC-style off-critical-path background update check honoring qt-updates-notif & interval days.
+            if (vm.Update.ShouldRunScheduledAutoCheck(DateTimeOffset.UtcNow))
             {
-                _ = CheckForUpdatesAsync(mainWindow);
-                _updateCheckTimer = new DispatcherTimer
-                {
-                    Interval = TimeSpan.FromHours(6),
-                };
-                _updateCheckTimer.Tick += async (_, _) => await CheckForUpdatesAsync(mainWindow).ConfigureAwait(true);
-                _updateCheckTimer.Start();
+                _startupUpdateCts = new CancellationTokenSource();
+                _ = RunScheduledUpdateCheckAsync(vm.Update, _startupUpdateCts.Token);
             }
 
             _singleInstance?.StartListening(args =>
@@ -97,63 +87,17 @@ public sealed partial class App : Application, IAsyncDisposable
         }
     }
 
-    private async Task CheckForUpdatesAsync(MainWindow owner)
+    private static async Task RunScheduledUpdateCheckAsync(UpdateViewModel updateVm, CancellationToken cancellationToken)
     {
-        if (_services is null)
-        {
-            return;
-        }
-
         try
         {
-            var settingsStore = _services.GetRequiredService<ISettingsStore>();
-            var settings = await settingsStore.LoadAsync().ConfigureAwait(true);
-            var manifestUrl = settings.CheckForBetaUpdates
-                ? settings.UpdateBetaManifestUrl ?? settings.UpdateManifestUrl
-                : settings.UpdateManifestUrl;
-
-            var updateService = _services.GetRequiredService<UpdateService>();
-            var assemblyVersion = Assembly.GetExecutingAssembly().GetName().Version ?? new Version(0, 1, 0);
-            var availability = await updateService.CheckAsync(
-                manifestUrl,
-                assemblyVersion,
-                settings.DismissedUpdateVersion,
-                CancellationToken.None).ConfigureAwait(true);
-
-            if (availability is null ||
-                string.Equals(_lastUpdateNotificationVersion, availability.Manifest.LatestVersion, StringComparison.OrdinalIgnoreCase))
-            {
-                return;
-            }
-
-            _lastUpdateNotificationVersion = availability.Manifest.LatestVersion;
-            var dialog = new UpdateDialog(
-                updateService,
-                availability,
-                dismissedVersion => _ = DismissUpdateAsync(settingsStore, dismissedVersion),
-                settings.NotifyBeforeInstalling);
-            dialog.Owner = owner;
-            dialog.Show();
-
-            if (settings.AutomaticallyDownloadUpdates)
-            {
-                dialog.StartDownload();
-            }
+            await Task.Delay(TimeSpan.FromSeconds(3), cancellationToken).ConfigureAwait(false);
+            await updateVm.CheckForUpdatesAsync(explicitCheck: false, cancellationToken).ConfigureAwait(false);
         }
-        catch (Exception ex)
+        catch (OperationCanceledException)
         {
-            if (_diagnostics is not null)
-            {
-                _ = _diagnostics.WriteCrashReportAsync("UpdateCheck", ex);
-            }
+            // App closed before scheduled background check started.
         }
-    }
-
-    private static async Task DismissUpdateAsync(ISettingsStore settingsStore, string dismissedVersion)
-    {
-        var latestSettings = await settingsStore.LoadAsync().ConfigureAwait(true);
-        await settingsStore.SaveAsync(
-            latestSettings with { DismissedUpdateVersion = dismissedVersion }).ConfigureAwait(true);
     }
 
     protected override async void OnExit(ExitEventArgs e)
@@ -165,8 +109,12 @@ public sealed partial class App : Application, IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         WindowsSystemInterop.SetPlaybackSleepPrevention(false);
-        _updateCheckTimer?.Stop();
-        _updateCheckTimer = null;
+        if (_startupUpdateCts is not null)
+        {
+            await _startupUpdateCts.CancelAsync().ConfigureAwait(true);
+            _startupUpdateCts.Dispose();
+            _startupUpdateCts = null;
+        }
 
         if (_singleInstance is not null)
         {

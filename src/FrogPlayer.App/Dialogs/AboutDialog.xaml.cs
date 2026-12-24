@@ -2,7 +2,6 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
-using FrogPlayer.UI.ViewModels;
 
 namespace FrogPlayer.App.Dialogs;
 
@@ -12,22 +11,13 @@ public partial class AboutDialog : Window
     private const string PrivacyUrl = "https://github.com/sumitsolanki1823-ops/Frog-Media-Player/blob/main/PRIVACY.md";
     private readonly string _diagnosticsText;
     private readonly Func<Task>? _checkForUpdates;
-    private readonly SettingsViewModel? _settings;
 
-    public AboutDialog(Func<Task>? checkForUpdates = null, SettingsViewModel? settings = null)
+    public AboutDialog(Func<Task>? checkForUpdates = null)
     {
         InitializeComponent();
         _checkForUpdates = checkForUpdates;
-        _settings = settings;
-        if (_settings is not null)
-        {
-            AutomaticCheckBox.IsChecked = _settings.AutomaticallyCheckForUpdates;
-            AutomaticDownloadCheckBox.IsChecked = _settings.AutomaticallyDownloadUpdates;
-            NotifyInstallCheckBox.IsChecked = _settings.NotifyBeforeInstalling;
-            BetaCheckBox.IsChecked = _settings.CheckForBetaUpdates;
-        }
 
-        var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "1.0.1.0";
+        var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "0.1.3.0";
         var arch = RuntimeInformation.ProcessArchitecture.ToString();
         var framework = RuntimeInformation.FrameworkDescription;
         var os = RuntimeInformation.OSDescription;
@@ -57,14 +47,9 @@ public partial class AboutDialog : Window
         {
             return;
         }
-        try
-        {
-            await _checkForUpdates().ConfigureAwait(true);
-        }
-        catch (Exception ex)
-        {
-            RuntimeInfoText.Text = _diagnosticsText + "\n\nUpdate check failed: " + ex.Message;
-        }
+
+        Close();
+        await _checkForUpdates().ConfigureAwait(true);
     }
 
     private static void OpenExternalUrl(string url)
@@ -84,17 +69,4 @@ public partial class AboutDialog : Window
     }
 
     private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
-
-    private async void UpdateOptionChanged(object sender, RoutedEventArgs e)
-    {
-        if (_settings is null)
-        {
-            return;
-        }
-        _settings.AutomaticallyCheckForUpdates = AutomaticCheckBox.IsChecked == true;
-        _settings.AutomaticallyDownloadUpdates = AutomaticDownloadCheckBox.IsChecked == true;
-        _settings.NotifyBeforeInstalling = NotifyInstallCheckBox.IsChecked == true;
-        _settings.CheckForBetaUpdates = BetaCheckBox.IsChecked == true;
-        await _settings.SaveAsync(CancellationToken.None).ConfigureAwait(true);
-    }
 }

@@ -46,7 +46,6 @@ public partial class MainWindow : Window
     private MessagesDialog? _messagesDialog;
     private ShortcutsDialog? _shortcutsDialog;
     private AboutDialog? _aboutDialog;
-    public Func<Task>? CheckForUpdatesCallback { get; set; }
 
     private bool _lastTaskbarPlaying;
     private bool _lastTaskbarMuted;
@@ -623,8 +622,11 @@ public partial class MainWindow : Window
     private void ShortcutsMenuItem_Click(object sender, RoutedEventArgs e) =>
         ShowOrActivatePopup(() => _shortcutsDialog, w => _shortcutsDialog = w, () => new ShortcutsDialog());
 
+    private async void CheckForUpdatesMenuItem_Click(object sender, RoutedEventArgs e) =>
+        await _viewModel.Update.CheckForUpdatesAsync(explicitCheck: true).ConfigureAwait(true);
+
     private void AboutMenuItem_Click(object sender, RoutedEventArgs e) =>
-        ShowOrActivatePopup(() => _aboutDialog, w => _aboutDialog = w, () => new AboutDialog(CheckForUpdatesCallback, _viewModel.Settings));
+        ShowOrActivatePopup(() => _aboutDialog, w => _aboutDialog = w, () => new AboutDialog(() => _viewModel.Update.CheckForUpdatesAsync(explicitCheck: true)));
 
     private void MessagesMenuItem_Click(object sender, RoutedEventArgs e) =>
         ShowOrActivatePopup(() => _messagesDialog, w => _messagesDialog = w, () => new MessagesDialog(_viewModel));

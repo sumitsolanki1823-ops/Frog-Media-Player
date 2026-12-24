@@ -51,6 +51,7 @@ public sealed partial class MainPlayerViewModel : ObservableObject, IDisposable
     public ConversionViewModel Conversion { get; }
     public StreamingViewModel Streaming { get; }
     public SettingsViewModel Settings { get; }
+    public UpdateViewModel Update { get; }
 
     public ObservableCollection<string> RecentMedia { get; } = [];
     public ObservableCollection<WatchHistoryEntryView> HistoryEntries { get; } = [];
@@ -105,7 +106,8 @@ public sealed partial class MainPlayerViewModel : ObservableObject, IDisposable
         IMediaPlaybackEngine? engine = null,
         IMediaEventBus? eventBus = null,
         IMediaLibraryStore? libraryStore = null,
-        IUiDispatcher? dispatcher = null)
+        IUiDispatcher? dispatcher = null,
+        UpdateViewModel? update = null)
     {
         ArgumentNullException.ThrowIfNull(transport);
         ArgumentNullException.ThrowIfNull(playlist);
@@ -126,6 +128,8 @@ public sealed partial class MainPlayerViewModel : ObservableObject, IDisposable
         Conversion = conversion;
         Streaming = streaming;
         Settings = settings;
+        Update = update ?? new UpdateViewModel(settings, updateEngine: null, dispatcher: dispatcher);
+        Update.CloseRequested += OnUpdateCloseRequested;
         _libraryStore = libraryStore;
         _dispatcher = dispatcher;
         _engine = engine;
@@ -869,6 +873,9 @@ public sealed partial class MainPlayerViewModel : ObservableObject, IDisposable
         }
     }
 
+    private void OnUpdateCloseRequested(object? sender, EventArgs e) =>
+        CloseRequested?.Invoke(this, EventArgs.Empty);
+
     public void Dispose()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
@@ -889,6 +896,7 @@ public sealed partial class MainPlayerViewModel : ObservableObject, IDisposable
         Playlist.PropertyChanged -= OnPlaylistPropertyChanged;
         Streaming.PropertyChanged -= OnStreamingPropertyChanged;
         Playlist.PlaylistCompleted -= OnPlaylistCompleted;
+        Update.CloseRequested -= OnUpdateCloseRequested;
         PersistResumeSnapshotIfNeeded();
         _stateSub.Dispose();
         _positionSub.Dispose();
@@ -898,6 +906,7 @@ public sealed partial class MainPlayerViewModel : ObservableObject, IDisposable
         VideoControls.Dispose();
         Conversion.Dispose();
         Streaming.Dispose();
+        Update.Dispose();
     }
 
     private sealed class EmptyDisposable : IDisposable
