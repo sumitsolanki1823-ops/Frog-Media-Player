@@ -1,6 +1,8 @@
 0.1.3
-https://github.com/sumitsolanki1823-ops/Frog-Media-Player/releases/download/v3/setup-frogplayer-win64.exe
-SHA256: D9E7D3C11498FABB37EB5B79FC3D8FE136C01E67856ED8186CB1862C3C45809A
+https://github.com/sumitsolanki1823-ops/Frog-Media-Player/releases/download/v0.1.3/setup-frogplayer-win64.exe
+SHA256: D1486FD566C7F473282251F90C9B298029DE1CBB9F99FA4D858D4130CBB915D6
 Frog Media Player 0.1.3 (Windows x64)
-- Replaced legacy updater with VLC-style inline UpdatePane and status file verification.
-- Includes Windows 11 Taskbar integration, Playlist search/sort/reorder, Sleep Timer, Compact Mini Mode, and expanded VLC EQ/video filters.
+- New VLC-style inline UpdatePane with mandatory SHA-256 verification and safe security checks.
+- Windows 11 Taskbar progress bar & preview buttons (Prev / Play-Pause / Next / Mute).
+- Playlist search, Move Up/Down, A-Z sort, duration summary, Sleep Timer, and Compact Mini Mode (Ctrl+Shift+M).
+- 25 official VLC & Frog 10-band EQ presets and 13 video stylize effects.
