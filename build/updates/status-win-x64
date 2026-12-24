@@ -1,8 +1,8 @@
-0.1.3
-https://github.com/sumitsolanki1823-ops/Frog-Media-Player/releases/download/v0.1.3/setup-frogplayer-win64.exe
-SHA256: D1486FD566C7F473282251F90C9B298029DE1CBB9F99FA4D858D4130CBB915D6
-Frog Media Player 0.1.3 (Windows x64)
-- New VLC-style inline UpdatePane with mandatory SHA-256 verification and safe security checks.
-- Windows 11 Taskbar progress bar & preview buttons (Prev / Play-Pause / Next / Mute).
-- Playlist search, Move Up/Down, A-Z sort, duration summary, Sleep Timer, and Compact Mini Mode (Ctrl+Shift+M).
-- 25 official VLC & Frog 10-band EQ presets and 13 video stylize effects.
+0.1.4
+https://github.com/sumitsolanki1823-ops/Frog-Media-Player/releases/download/v0.1.4/setup-frogplayer-win64.exe
+SHA256: 3DC0BF1B1275A502651C02CD5AD13FD049148C3760DF3E2541E6DE1B94546F6D
+Frog Media Player 0.1.4 — IMAX & 4K Cinema Audio Upgrade
+- Safe PCM decoding by default for TrueHD / Atmos, DTS-HD MA, E-AC-3, AC-3, and FLAC 7.1 tracks (fixes silence/static on laptops & headphones).
+- New Cinema Dialogue Boost (IMAX / 4K) mode with Dolby Surround downmix, soft DRC compression, and volume normalization.
+- Added HDMI/SPDIF (AC-3/DTS) and HDMI HD (TrueHD/DTS-HD) passthrough modes for AV receivers.
+- Enabled soxr high-precision resampling, audio-time-stretch, 1000 ms VLC default file cache, and 1500 ms auto-cache for >= 1 GB movies.
