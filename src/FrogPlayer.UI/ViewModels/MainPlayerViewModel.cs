@@ -670,6 +670,7 @@ public sealed partial class MainPlayerViewModel : ObservableObject, IDisposable
         _engine.UseHardwareDecoding = Settings.EnableHardwareDecoding;
         _engine.HardwareDecoderProfile = Settings.HardwareDecoderProfile;
         _engine.AudioOutputEngine = Settings.AudioOutputEngine;
+        _engine.CinemaAudioMode = Settings.CinemaAudioMode;
         _engine.FileCachingMs = Settings.FileCachingMs;
         _engine.NetworkCachingMs = Settings.NetworkCachingMs;
         _engine.UseRtspOverTcp = Settings.UseRtspOverTcp;
@@ -680,10 +681,19 @@ public sealed partial class MainPlayerViewModel : ObservableObject, IDisposable
         if (e.PropertyName is nameof(SettingsViewModel.EnableHardwareDecoding)
             or nameof(SettingsViewModel.HardwareDecoderProfile)
             or nameof(SettingsViewModel.AudioOutputEngine)
+            or nameof(SettingsViewModel.CinemaAudioMode)
             or nameof(SettingsViewModel.FileCachingMs)
             or nameof(SettingsViewModel.NetworkCachingMs))
         {
             SyncEngineOptionsFromSettings();
+            if (e.PropertyName == nameof(SettingsViewModel.CinemaAudioMode) && _engine is not null)
+            {
+                ShowOsd($"Cinema Audio: {Settings.CinemaAudioMode}");
+                if (_engine.CurrentMedia is not null)
+                {
+                    _ = _engine.ReloadWithUpdatedFiltersAsync();
+                }
+            }
         }
         else if (e.PropertyName == nameof(SettingsViewModel.EnableDynamicRangeNormalizer))
         {

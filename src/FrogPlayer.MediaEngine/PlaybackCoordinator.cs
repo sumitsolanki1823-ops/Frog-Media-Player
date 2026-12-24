@@ -69,6 +69,7 @@ public interface IMediaPlaybackEngine : IAsyncDisposable
     bool UseHardwareDecoding { get; set; }
     string HardwareDecoderProfile { get; set; }
     string AudioOutputEngine { get; set; }
+    string CinemaAudioMode { get; set; }
     int FileCachingMs { get; set; }
     int NetworkCachingMs { get; set; }
     bool UseRtspOverTcp { get; set; }
@@ -166,7 +167,8 @@ public sealed class PlaybackCoordinator : IMediaPlaybackEngine
     public bool UseHardwareDecoding { get; set; } = true;
     public string HardwareDecoderProfile { get; set; } = "Auto (D3D11VA)";
     public string AudioOutputEngine { get; set; } = "Auto";
-    public int FileCachingMs { get; set; } = 300;
+    public string CinemaAudioMode { get; set; } = LibVlcDecoderOptionMapper.DefaultCinemaAudioMode;
+    public int FileCachingMs { get; set; } = LibVlcDecoderOptionMapper.DefaultLocalFileCachingMs;
     public int NetworkCachingMs { get; set; } = 1000;
     public bool UseRtspOverTcp { get; set; }
     public bool IsNativeSubtitleRenderer => false;

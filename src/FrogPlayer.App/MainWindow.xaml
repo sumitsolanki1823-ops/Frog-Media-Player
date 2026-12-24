@@ -221,6 +221,12 @@
               <MenuItem Header="Right" Tag="Right" Click="StereoModeMenuItem_Click" />
               <MenuItem Header="Dolby Surround" Tag="Dolby" Click="StereoModeMenuItem_Click" />
             </MenuItem>
+            <MenuItem Header="_Cinema / IMAX Audio">
+              <MenuItem Header="Auto (PCM Decode — Safe Default)" Tag="Auto (PCM Decode)" Click="CinemaAudioModeMenuItem_Click" />
+              <MenuItem Header="Cinema Dialogue Boost (IMAX / 4K)" Tag="Cinema Dialogue Boost (IMAX / 4K)" Click="CinemaAudioModeMenuItem_Click" />
+              <MenuItem Header="HDMI / SPDIF Passthrough (AC-3 / DTS)" Tag="HDMI / SPDIF Passthrough (AC-3 / DTS)" Click="CinemaAudioModeMenuItem_Click" />
+              <MenuItem Header="HDMI HD Passthrough (TrueHD / DTS-HD)" Tag="HDMI HD Passthrough (TrueHD / DTS-HD)" Click="CinemaAudioModeMenuItem_Click" />
+            </MenuItem>
             <MenuItem Header="_Visualizations">
               <MenuItem Header="Disable" Tag="Off" Click="VisualizationMenuItem_Click" />
               <MenuItem Header="Spectrum" Tag="Spectrum" Click="VisualizationMenuItem_Click" />

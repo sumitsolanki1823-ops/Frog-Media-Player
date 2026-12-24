@@ -81,6 +81,7 @@ public sealed record AppSettings
     public bool EnableHardwareDecoding { get; init; } = true;
     public string HardwareDecoderProfile { get; init; } = "Auto (D3D11VA)";
     public string AudioOutputEngine { get; init; } = "Auto";
+    public string CinemaAudioMode { get; init; } = "Auto (PCM Decode)";
     public bool EnableDynamicRangeNormalizer { get; init; }
     public string DefaultDeinterlace { get; init; } = "Off";
     public bool ResumePlayback { get; init; } = true;
@@ -90,7 +91,7 @@ public sealed record AppSettings
     public bool ShowFullscreenController { get; init; } = true;
     public int MouseHideTimeoutMs { get; init; } = 2200;
     public bool PauseOnMinimize { get; init; }
-    public int FileCachingMs { get; init; } = 300;
+    public int FileCachingMs { get; init; } = 1000;
     public int NetworkCachingMs { get; init; } = 1000;
     public bool UseRtspOverTcp { get; init; }
     public bool ShowSeekbarThumbnails { get; init; } = true;

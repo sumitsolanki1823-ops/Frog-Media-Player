@@ -374,5 +374,48 @@ public sealed class PlaybackAndEngineTests
         Assert.Equal("ripple", VideoPipelinePolicy.ToStylizeFilterName(VideoStylizeEffect.Ripple));
         Assert.Equal("psychedelic", VideoPipelinePolicy.ToStylizeFilterName(VideoStylizeEffect.Psychedelic));
     }
+
+    [Fact]
+    public void LibVlcDecoderOptionMapper_MapsCinemaAndImaxAudioProfilesAndLargeFileCache()
+    {
+        var autoOpts = LibVlcDecoderOptionMapper.BuildCinemaAudioOptions(
+            LibVlcDecoderOptionMapper.DefaultCinemaAudioMode,
+            out var autoBoost);
+        Assert.False(autoBoost);
+        Assert.Contains(":mmdevice-passthrough=0", autoOpts);
+        Assert.Contains(":audio-resampler=soxr", autoOpts);
+        Assert.Contains(":audio-time-stretch", autoOpts);
+        Assert.Contains(":avcodec-threads=0", autoOpts);
+
+        var boostOpts = LibVlcDecoderOptionMapper.BuildCinemaAudioOptions(
+            LibVlcDecoderOptionMapper.CinemaDialogueBoostMode,
+            out var dialogueBoost);
+        Assert.True(dialogueBoost);
+        Assert.Contains(":mmdevice-passthrough=0", boostOpts);
+        Assert.Contains(":force-dolby-surround=1", boostOpts);
+        Assert.Contains(":audio-resampler=soxr", boostOpts);
+
+        var spdifOpts = LibVlcDecoderOptionMapper.BuildCinemaAudioOptions(
+            LibVlcDecoderOptionMapper.PassthroughStandardMode,
+            out var spdifBoost);
+        Assert.False(spdifBoost);
+        Assert.Contains(":mmdevice-passthrough=1", spdifOpts);
+
+        var hdOpts = LibVlcDecoderOptionMapper.BuildCinemaAudioOptions(
+            LibVlcDecoderOptionMapper.PassthroughHdMode,
+            out var hdBoost);
+        Assert.False(hdBoost);
+        Assert.Contains(":mmdevice-passthrough=2", hdOpts);
+
+        // Large 4K/IMAX remux (>= 1 GiB) bumps file cache automatically to >= 1500 ms.
+        Assert.Equal(1000, LibVlcDecoderOptionMapper.ResolveEffectiveFileCachingMs(1000, 50_000_000));
+        Assert.Equal(1500, LibVlcDecoderOptionMapper.ResolveEffectiveFileCachingMs(300, 2L * 1024 * 1024 * 1024));
+        Assert.Equal(3000, LibVlcDecoderOptionMapper.ResolveEffectiveFileCachingMs(3000, 20L * 1024 * 1024 * 1024));
+
+        var legacy = JsonSerializer.Deserialize<AppSettings>("""{ "Theme": "FrogCobalt" }""");
+        Assert.NotNull(legacy);
+        Assert.Equal(LibVlcDecoderOptionMapper.DefaultCinemaAudioMode, legacy.CinemaAudioMode);
+        Assert.Equal(1000, legacy.FileCachingMs);
+    }
 }
 

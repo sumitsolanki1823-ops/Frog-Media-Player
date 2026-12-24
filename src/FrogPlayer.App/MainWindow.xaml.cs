@@ -617,6 +617,14 @@ public partial class MainWindow : Window
         }
     }
 
+    private void CinemaAudioModeMenuItem_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string mode } && !string.IsNullOrWhiteSpace(mode))
+        {
+            _viewModel.Settings.CinemaAudioMode = mode;
+        }
+    }
+
     private void ExitMenuItem_Click(object sender, RoutedEventArgs e) => Close();
 
     private void ShortcutsMenuItem_Click(object sender, RoutedEventArgs e) =>

@@ -24,6 +24,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     private string _audioOutputEngine = "Auto";
 
     [ObservableProperty]
+    private string _cinemaAudioMode = "Auto (PCM Decode)";
+
+    [ObservableProperty]
     private bool _enableDynamicRangeNormalizer;
 
     [ObservableProperty]
@@ -51,7 +54,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private bool _pauseOnMinimize;
 
     [ObservableProperty]
-    private int _fileCachingMs = 300;
+    private int _fileCachingMs = 1000;
 
     [ObservableProperty]
     private int _networkCachingMs = 1000;
@@ -88,6 +91,13 @@ public sealed partial class SettingsViewModel : ObservableObject
         ["Auto (D3D11VA)", "DXVA2 (Legacy GPU)", "Direct3D11 Zero-Copy", "Software (FFmpeg CPU)"];
     public IReadOnlyList<string> AvailableAudioOutputEngines { get; } =
         ["Auto", "MMDevice (WASAPI)", "DirectSound", "WaveOut"];
+    public IReadOnlyList<string> AvailableCinemaAudioModes { get; } =
+    [
+        "Auto (PCM Decode)",
+        "Cinema Dialogue Boost (IMAX / 4K)",
+        "HDMI / SPDIF Passthrough (AC-3 / DTS)",
+        "HDMI HD Passthrough (TrueHD / DTS-HD)",
+    ];
     public IReadOnlyList<string> AvailableDeinterlaceModes { get; } =
         ["Off", "Yadif", "Yadif2x", "Bob", "Linear"];
     public IReadOnlyList<string> AvailableQualityChoices { get; } =
@@ -108,6 +118,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         EnableHardwareDecoding = loaded.EnableHardwareDecoding;
         HardwareDecoderProfile = string.IsNullOrWhiteSpace(loaded.HardwareDecoderProfile) ? "Auto (D3D11VA)" : loaded.HardwareDecoderProfile;
         AudioOutputEngine = string.IsNullOrWhiteSpace(loaded.AudioOutputEngine) ? "Auto" : loaded.AudioOutputEngine;
+        CinemaAudioMode = string.IsNullOrWhiteSpace(loaded.CinemaAudioMode) ? "Auto (PCM Decode)" : loaded.CinemaAudioMode;
         EnableDynamicRangeNormalizer = loaded.EnableDynamicRangeNormalizer;
         DefaultDeinterlace = string.IsNullOrWhiteSpace(loaded.DefaultDeinterlace) ? "Off" : loaded.DefaultDeinterlace;
         ResumePlayback = loaded.ResumePlayback;
@@ -117,7 +128,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         ShowFullscreenController = loaded.ShowFullscreenController;
         MouseHideTimeoutMs = loaded.MouseHideTimeoutMs > 0 ? loaded.MouseHideTimeoutMs : 2200;
         PauseOnMinimize = loaded.PauseOnMinimize;
-        FileCachingMs = loaded.FileCachingMs > 0 ? loaded.FileCachingMs : 300;
+        FileCachingMs = loaded.FileCachingMs > 0 ? loaded.FileCachingMs : 1000;
         NetworkCachingMs = loaded.NetworkCachingMs > 0 ? loaded.NetworkCachingMs : 1000;
         UseRtspOverTcp = loaded.UseRtspOverTcp;
         ShowSeekbarThumbnails = loaded.ShowSeekbarThumbnails;
@@ -171,6 +182,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             EnableHardwareDecoding = EnableHardwareDecoding,
             HardwareDecoderProfile = HardwareDecoderProfile,
             AudioOutputEngine = AudioOutputEngine,
+            CinemaAudioMode = CinemaAudioMode,
             EnableDynamicRangeNormalizer = EnableDynamicRangeNormalizer,
             DefaultDeinterlace = DefaultDeinterlace,
             ResumePlayback = ResumePlayback,

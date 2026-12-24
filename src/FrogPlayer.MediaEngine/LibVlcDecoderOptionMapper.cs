@@ -29,6 +29,80 @@ public static class LibVlcDecoderOptionMapper
             "WaveOut" => ":aout=waveout",
             _ => null,
         };
+
+    public const string DefaultCinemaAudioMode = "Auto (PCM Decode)";
+    public const string CinemaDialogueBoostMode = "Cinema Dialogue Boost (IMAX / 4K)";
+    public const string PassthroughStandardMode = "HDMI / SPDIF Passthrough (AC-3 / DTS)";
+    public const string PassthroughHdMode = "HDMI HD Passthrough (TrueHD / DTS-HD)";
+
+    public const int DefaultLocalFileCachingMs = 1000;
+    public const int LargeMovieFileCachingMs = 1500;
+    public const long LargeMovieThresholdBytes = 1024L * 1024L * 1024L; // 1 GiB
+
+    /// <summary>
+    /// Maps Frog Player cinema/IMAX audio profiles to native VLC mmdevice/downmix/resampler flags
+    /// (matching vlc/modules/audio_output/mmdevice.c and vlc/src/libvlc-module.c).
+    /// </summary>
+    public static IReadOnlyList<string> BuildCinemaAudioOptions(string? cinemaAudioMode, out bool forceDialogueBoostFilters)
+    {
+        forceDialogueBoostFilters = false;
+        switch (cinemaAudioMode)
+        {
+            case CinemaDialogueBoostMode:
+                forceDialogueBoostFilters = true;
+                return
+                [
+                    ":mmdevice-passthrough=0",
+                    ":force-dolby-surround=1",
+                    ":audio-resampler=soxr",
+                    ":audio-time-stretch",
+                    ":avcodec-threads=0",
+                ];
+
+            case PassthroughStandardMode:
+                return
+                [
+                    ":mmdevice-passthrough=1",
+                    ":audio-time-stretch",
+                    ":avcodec-threads=0",
+                ];
+
+            case PassthroughHdMode:
+                return
+                [
+                    ":mmdevice-passthrough=2",
+                    ":audio-time-stretch",
+                    ":avcodec-threads=0",
+                ];
+
+            default:
+                // Safe software PCM decoding handles TrueHD / Atmos / DTS-HD MA / E-AC-3 / AC-3 / FLAC 7.1
+                // reliably on laptop speakers, headphones, USB DACs, and non-Atmos TVs.
+                return
+                [
+                    ":mmdevice-passthrough=0",
+                    ":force-dolby-surround=0",
+                    ":audio-resampler=soxr",
+                    ":audio-time-stretch",
+                    ":avcodec-threads=0",
+                ];
+        }
+    }
+
+    /// <summary>
+    /// Ensures large 4K / IMAX remux files (&gt;= 1 GiB) receive enough demux/file cache
+    /// to prevent high-bitrate lossless audio underruns.
+    /// </summary>
+    public static int ResolveEffectiveFileCachingMs(int configuredMs, long fileSizeBytes)
+    {
+        var baseMs = configuredMs > 0 ? Math.Clamp(configuredMs, 100, 10000) : DefaultLocalFileCachingMs;
+        if (fileSizeBytes >= LargeMovieThresholdBytes && baseMs < LargeMovieFileCachingMs)
+        {
+            return LargeMovieFileCachingMs;
+        }
+
+        return baseMs;
+    }
 }
 
 /// <summary>

@@ -55,8 +55,13 @@ public sealed partial class LibVlcPlaybackEngine : IMediaPlaybackEngine, ILibVlc
         _libVlc = new LibVLC(
             "--no-video-title-show",
             "--avcodec-hw=d3d11va",
-            "--network-caching=1000");
-        _libVlc.SetUserAgent("FrogPlayer", "FrogPlayer/0.1 LibVLC/3.0.24");
+            "--avcodec-threads=0",
+            "--file-caching=1000",
+            "--network-caching=1000",
+            "--audio-resampler=soxr",
+            "--audio-time-stretch",
+            "--mmdevice-passthrough=0");
+        _libVlc.SetUserAgent("FrogPlayer", "FrogPlayer/0.1.4 LibVLC/3.0.24");
 
         _libVlc.Log += OnNativeLog;
         _libVlc.SetDialogHandlers(
@@ -114,7 +119,8 @@ public sealed partial class LibVlcPlaybackEngine : IMediaPlaybackEngine, ILibVlc
     public bool UseHardwareDecoding { get; set; } = true;
     public string HardwareDecoderProfile { get; set; } = "Auto (D3D11VA)";
     public string AudioOutputEngine { get; set; } = "Auto";
-    public int FileCachingMs { get; set; } = 300;
+    public string CinemaAudioMode { get; set; } = LibVlcDecoderOptionMapper.DefaultCinemaAudioMode;
+    public int FileCachingMs { get; set; } = LibVlcDecoderOptionMapper.DefaultLocalFileCachingMs;
     public int NetworkCachingMs { get; set; } = 1000;
     public bool UseRtspOverTcp { get; set; }
     public bool IsNativeSubtitleRenderer => true;
@@ -975,10 +981,34 @@ public sealed partial class LibVlcPlaybackEngine : IMediaPlaybackEngine, ILibVlc
             media.AddOption(aoutOpt);
         }
 
-        if (FileCachingMs > 0)
+        var cinemaOptions = LibVlcDecoderOptionMapper.BuildCinemaAudioOptions(CinemaAudioMode, out var forceDialogueBoost);
+        foreach (var cinemaOpt in cinemaOptions)
         {
-            media.AddOption(string.Create(CultureInfo.InvariantCulture, $":file-caching={Math.Clamp(FileCachingMs, 100, 10000)}"));
+            media.AddOption(cinemaOpt);
         }
+
+        long fileSizeBytes = 0;
+        if (!isStream && CurrentMedia is not null)
+        {
+            try
+            {
+                if (File.Exists(CurrentMedia.SourceUri))
+                {
+                    fileSizeBytes = new FileInfo(CurrentMedia.SourceUri).Length;
+                }
+            }
+            catch (IOException)
+            {
+                fileSizeBytes = 0;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                fileSizeBytes = 0;
+            }
+        }
+
+        var effectiveFileCache = LibVlcDecoderOptionMapper.ResolveEffectiveFileCachingMs(FileCachingMs, fileSizeBytes);
+        media.AddOption(string.Create(CultureInfo.InvariantCulture, $":file-caching={effectiveFileCache}"));
 
         if (NetworkCachingMs > 0)
         {
@@ -995,6 +1025,11 @@ public sealed partial class LibVlcPlaybackEngine : IMediaPlaybackEngine, ILibVlc
                 media.AddOption(":rtsp-tcp");
             }
         }
+
+        // Cinema Dialogue Boost ensures IMAX/4K 5.1 & 7.1 tracks stay audible on speakers/headphones
+        // without deafening explosions.
+        var applyNormalize = AudioNormalize || forceDialogueBoost;
+        var applyCompressor = AudioCompressor.IsEnabled || forceDialogueBoost;
 
         var videoFilters = new List<string>(8);
         if (VideoTransform != VideoTransformMode.None)
@@ -1046,7 +1081,7 @@ public sealed partial class LibVlcPlaybackEngine : IMediaPlaybackEngine, ILibVlc
         }
 
         var audioFilters = new List<string>(6);
-        if (AudioNormalize)
+        if (applyNormalize)
         {
             audioFilters.Add("normvol");
         }
@@ -1056,9 +1091,11 @@ public sealed partial class LibVlcPlaybackEngine : IMediaPlaybackEngine, ILibVlc
             audioFilters.Add("karaoke");
         }
 
-        if (AudioCompressor.IsEnabled)
+        if (applyCompressor)
         {
-            var c = AudioCompressor.Normalize();
+            var c = AudioCompressor.IsEnabled
+                ? AudioCompressor.Normalize()
+                : new AudioCompressorOptions(IsEnabled: true, ThresholdDb: -16.0f, Ratio: 4.5f, MakeupGainDb: 6.5f);
             audioFilters.Add("compressor");
             media.AddOption(string.Create(CultureInfo.InvariantCulture, $":compressor-threshold={c.ThresholdDb:0.0}"));
             media.AddOption(string.Create(CultureInfo.InvariantCulture, $":compressor-ratio={c.Ratio:0.0}"));

@@ -59,6 +59,9 @@
             <TextBlock Text="Audio Output Backend (WASAPI / DirectSound)" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
             <ComboBox Width="260" HorizontalAlignment="Left" ItemsSource="{Binding Settings.AvailableAudioOutputEngines}" SelectedItem="{Binding Settings.AudioOutputEngine, Mode=TwoWay}" Margin="0,0,0,12" />
 
+            <TextBlock Text="Cinema / IMAX Audio Profile (TrueHD / DTS-HD / Atmos)" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+            <ComboBox Width="320" HorizontalAlignment="Left" ItemsSource="{Binding Settings.AvailableCinemaAudioModes}" SelectedItem="{Binding Settings.CinemaAudioMode, Mode=TwoWay}" Margin="0,0,0,12" />
+
             <TextBlock Text="Default Deinterlace Filter" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
             <ComboBox Width="260" HorizontalAlignment="Left" ItemsSource="{Binding Settings.AvailableDeinterlaceModes}" SelectedItem="{Binding Settings.DefaultDeinterlace, Mode=TwoWay}" Margin="0,0,0,12" />
 
